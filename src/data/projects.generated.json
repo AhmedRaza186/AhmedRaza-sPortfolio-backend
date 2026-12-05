@@ -1,0 +1,417 @@
+[
+  {
+    "title": "Auto-QA",
+    "slug": "auto-qa",
+    "year": 2026,
+    "category": "AI / Developer Tools",
+    "featured": true,
+    "description": "AI-powered testing platform that analyzes GitHub repositories, generates intelligent test cases, creates Playwright automation scripts, executes them, and turns execution logs into human-readable reports.",
+    "technologies": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Drizzle",
+      "PostgreSQL/Neon",
+      "Gemini AI",
+      "GitHub OAuth",
+      "Stripe",
+      "Clerk",
+      "Playwright"
+    ],
+    "role": "Full Stack Developer",
+    "outcome": "A fully functional MVP that successfully connects to GitHub and generates valid test cases, reducing initial test-writing time by an estimated 70%.",
+    "features": [
+      "Repository Analysis",
+      "AI Test Generation",
+      "Cloud Execution",
+      "Human-Readable Reports"
+    ],
+    "detailPage": "/work/auto-qa",
+    "githubUrl": "https://github.com/AhmedRaza186/Auto-QA",
+    "liveUrl": "https://auto-qa-rouge.vercel.app/",
+    "demoUrl": null
+  },
+  {
+    "title": "TradeSift",
+    "slug": "tradesift",
+    "year": 2026,
+    "category": "AI / Automation / Commerce",
+    "featured": true,
+    "description": "AI-powered trade compliance platform focused on verifying and cross-checking information across trade documents before data entry.",
+    "technologies": [],
+    "role": "Full Stack Developer",
+    "outcome": "A robust automation pipeline that significantly reduces the time required for document verification and data entry.",
+    "features": [
+      "Document Ingestion",
+      "AI Cross-Referencing",
+      "Discrepancy Flagging"
+    ],
+    "detailPage": "/work/tradesift",
+    "githubUrl": null,
+    "liveUrl": null,
+    "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7494384936393605121/?originTrackingId=4py4SkekQ9GD%2BexrAnOOyA%3D%3D"
+  },
+  {
+    "title": "GoldenKey Estates",
+    "slug": "goldenkey-estates",
+    "year": 2026,
+    "category": "Real Estate / Full Stack",
+    "featured": true,
+    "description": "Full-stack real estate platform focused on property discovery, communication, and real-time interaction.",
+    "technologies": [
+      "React",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "Socket.io",
+      "Cloudinary"
+    ],
+    "role": "Full Stack Developer",
+    "outcome": "A fully functional real estate platform demonstrating complex full-stack capabilities including real-time features and third-party API integrations.",
+    "features": [
+      "Property Discovery",
+      "Real-Time Chat",
+      "Media Management"
+    ],
+    "detailPage": "/work/goldenkey-estates",
+    "githubUrl": "https://github.com/AhmedRaza186/GoldenKey-Estates",
+    "liveUrl": "https://golden-key-estates.vercel.app/",
+    "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7462879830749937664/?originTrackingId=0Y7VVCDTRgK9qnq1ZIxfIA%3D%3D"
+  },
+  {
+    "title": "User Management System",
+    "slug": "user-management-system",
+    "year": 2025,
+    "category": "Authentication / Full Stack",
+    "featured": true,
+    "description": "Full-stack community management application with authentication, OTP verification, profile management, image uploads, search, filtering, and a dynamic member dashboard.",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Node.js",
+      "Express.js",
+      "Cloudinary"
+    ],
+    "role": "Full Stack Developer",
+    "outcome": "A secure, scalable boilerplate for user authentication and profile management that can be integrated into larger applications.",
+    "features": [
+      "Secure Authentication",
+      "Profile Management",
+      "Community Dashboard"
+    ],
+    "detailPage": "/work/user-management-system",
+    "githubUrl": "https://github.com/AhmedRaza186/UserManagementSystem",
+    "liveUrl": "https://usermanagementsystem26.netlify.app/",
+    "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7452359894923460608/?originTrackingId=eunfc3cBRnSN%2B%2BFz7jAYzw%3D%3D"
+  },
+  {
+    "title": "VIP Setup",
+    "slug": "vip-setup",
+    "year": 2026,
+    "category": "Frontend / Creative Web",
+    "featured": false,
+    "description": "A premium portfolio/demo project showcasing highly interactive frontend architecture and smooth animations.",
+    "technologies": [
+      "React",
+      "GSAP",
+      "Tailwind CSS",
+      "Vite"
+    ],
+    "role": "Frontend Developer",
+    "outcome": null,
+    "features": [],
+    "detailPage": "/work/vip-setup",
+    "githubUrl": null,
+    "liveUrl": "https://vip-setup-demo.vercel.app/",
+    "demoUrl": null
+  },
+  {
+    "title": "Noir Cafe & Pizzeria",
+    "slug": "noir-cafe",
+    "year": 2026,
+    "category": "Frontend / Creative Web",
+    "featured": false,
+    "description": "An immersive, highly animated web experience designed for a premium cafe and pizzeria using 3D elements and advanced scrolling.",
+    "technologies": [
+      "React",
+      "Three.js",
+      "GSAP",
+      "Tailwind CSS",
+      "Vite"
+    ],
+    "role": "Frontend Developer",
+    "outcome": null,
+    "features": [],
+    "detailPage": "/work/noir-cafe",
+    "githubUrl": null,
+    "liveUrl": "https://noir-demo-self.vercel.app/",
+    "demoUrl": null
+  },
+  {
+    "title": "Quizify",
+    "slug": "quizify",
+    "year": 2025,
+    "category": "Full Stack",
+    "featured": false,
+    "description": "Built a stateful quiz engine featuring robust Firebase authentication, secure real-time score synchronization, and a custom responsive UI architecture.",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Firebase"
+    ],
+    "role": "Frontend Developer",
+    "outcome": null,
+    "features": [],
+    "detailPage": "/work/quizify",
+    "githubUrl": "https://github.com/AhmedRaza186/Quizify",
+    "liveUrl": "https://ahmedraza186.github.io/Quizify/",
+    "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7457085885537280002/?originTrackingId=G3rBrVuXQkmTXKipB7ES4g%3D%3D"
+  },
+  {
+    "title": "HealthMate",
+    "slug": "healthmate",
+    "year": 2025,
+    "category": "Full Stack",
+    "featured": false,
+    "description": "A health tracking web app to monitor daily habits, BMI, and wellness goals.",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "Firebase"
+    ],
+    "role": "Frontend Developer",
+    "outcome": null,
+    "features": [],
+    "detailPage": "/work/healthmate",
+    "githubUrl": "https://github.com/AhmedRaza186/HealthMate",
+    "liveUrl": "https://health-mate12.netlify.app/",
+    "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7429524809665110016/?originTrackingId=ztXzZ7piQ9u9eFCgKxiaOg%3D%3D"
+  },
+  {
+    "title": "Roll Clash",
+    "slug": "roll-clash",
+    "year": 2025,
+    "category": "Games",
+    "featured": false,
+    "description": "A 2-player dice game with score tracking, animations, and a leaderboard using HTML, CSS & JS.",
+    "technologies": [
+      "JavaScript",
+      "CSS",
+      "HTML"
+    ],
+    "role": "Frontend Developer",
+    "outcome": null,
+    "features": [],
+    "detailPage": "/work/roll-clash",
+    "githubUrl": "https://github.com/AhmedRaza186/Roll-Clash",
+    "liveUrl": "https://ahmedraza186.github.io/Roll-Clash/",
+    "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7396530695965208576/?originTrackingId=z5%2BzP%2FtnTXSBGXzTTXSgKw%3D%3D"
+  },
+  {
+    "title": "Guess My Number",
+    "slug": "guess-my-number",
+    "year": 2025,
+    "category": "Games",
+    "featured": false,
+    "description": "\"Guess My Number\" is a fun, interactive number guessing game where you try to guess a randomly generated number and earn points for each round.",
+    "technologies": [
+      "JavaScript",
+      "HTML",
+      "CSS"
+    ],
+    "role": "Frontend Developer",
+    "outcome": null,
+    "features": [],
+    "detailPage": "/work/guess-my-number",
+    "githubUrl": "https://github.com/AhmedRaza186/guessTheNumber",
+    "liveUrl": "https://ahmedraza186.github.io/guessTheNumber/",
+    "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7402336069133733888/?originTrackingId=kyr5DSssTCmMeNztfOhj6Q%3D%3D"
+  },
+  {
+    "title": "Tic Tac Toe",
+    "slug": "tic-tac-toe",
+    "year": 2025,
+    "category": "Games",
+    "featured": false,
+    "description": "A lightweight Tic Tac Toe game made with HTML, CSS, and JS featuring player vs player, player vs computer, and popup-based results.",
+    "technologies": [
+      "JavaScript",
+      "HTML",
+      "CSS"
+    ],
+    "role": "Frontend Developer",
+    "outcome": null,
+    "features": [],
+    "detailPage": "/work/tic-tac-toe",
+    "githubUrl": "https://github.com/AhmedRaza186/My-Tic-Tac-Toe-game",
+    "liveUrl": "https://ahmedraza186.github.io/My-Tic-Tac-Toe-game/",
+    "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7374767817335808001/?originTrackingId=V84RUI2STiSQWJOajDQVXw%3D%3D"
+  },
+  {
+    "title": "Eat U Crave",
+    "slug": "eat-u-crave",
+    "year": 2025,
+    "category": "Frontend",
+    "featured": false,
+    "description": "A modern ecommerce storefront for food lovers - discover what you prefer and order with ease.",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "role": "Frontend Developer",
+    "outcome": null,
+    "features": [],
+    "detailPage": "/work/eat-u-crave",
+    "githubUrl": "https://github.com/AhmedRaza186/Eat-You-Crave",
+    "liveUrl": "https://ahmedraza186.github.io/Eat-You-Crave/",
+    "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7391783898428448768/?originTrackingId=%2Bx%2BCt%2FadQ5u3GJdm5A3V3w%3D%3D"
+  },
+  {
+    "title": "Buy You Want",
+    "slug": "buy-you-want",
+    "year": 2025,
+    "category": "Frontend",
+    "featured": false,
+    "description": "Buy You Want is a responsive e-commerce website built using HTML, CSS, and JavaScript. It features a dynamic add-to-cart system with real-time updates and automatic price calculations.",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "role": "Frontend Developer",
+    "outcome": null,
+    "features": [],
+    "detailPage": "/work/buy-you-want",
+    "githubUrl": "https://github.com/AhmedRaza186/Buy-You-Want",
+    "liveUrl": "https://ahmedraza186.github.io/Buy-You-Want/",
+    "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7385610773785636864/?originTrackingId=qI3TLHaOSbWKi32%2F4kcWrw%3D%3D"
+  },
+  {
+    "title": "LinkUp",
+    "slug": "linkup",
+    "year": 2025,
+    "category": "Frontend",
+    "featured": false,
+    "description": "Engineered a comprehensive local-storage state management system with full CRUD operations, mock authentication workflows, and dynamic theme switching.",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "role": "Frontend Developer",
+    "outcome": null,
+    "features": [],
+    "detailPage": "/work/linkup",
+    "githubUrl": "https://github.com/AhmedRaza186/LinkUp",
+    "liveUrl": "https://ahmedraza186.github.io/LinkUp/",
+    "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7398170873117032448/?originTrackingId=s39Ac2%2F7RZeG5EZOBIn%2F4w%3D%3D"
+  },
+  {
+    "title": "Luxurs.",
+    "slug": "luxurs",
+    "year": 2025,
+    "category": "Frontend",
+    "featured": false,
+    "description": "Luxurs. represents luxury, power, and motion in one seamless experience. Built to showcase premium car brands with cinematic visuals and immersive effects.",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "role": "Frontend Developer",
+    "outcome": null,
+    "features": [],
+    "detailPage": "/work/luxurs",
+    "githubUrl": "https://github.com/AhmedRaza186/Luxurs.",
+    "liveUrl": "https://ahmedraza186.github.io/Luxurs./",
+    "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7388855999979261954/?originTrackingId=9OKMGzrTRquk%2F0u5CNLfjQ%3D%3D"
+  },
+  {
+    "title": "FakeStore",
+    "slug": "fakestore",
+    "year": 2025,
+    "category": "API Projects",
+    "featured": false,
+    "description": "A modern e-commerce web app built using Fake Store API, featuring dynamic product loading, a localStorage-based cart system, and quantity management.",
+    "technologies": [
+      "JavaScript",
+      "API",
+      "HTML",
+      "CSS"
+    ],
+    "role": "Frontend Developer",
+    "outcome": null,
+    "features": [],
+    "detailPage": "/work/fakestore",
+    "githubUrl": "https://github.com/AhmedRaza186/FakeStore-API-project",
+    "liveUrl": "https://ahmedraza186.github.io/FakeStore-API-project/",
+    "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7420051573294166016/?originTrackingId=UCUm3ETyTb2ZsEWMHRNy7A%3D%3D"
+  },
+  {
+    "title": "Forkify",
+    "slug": "forkify",
+    "year": 2025,
+    "category": "API Projects",
+    "featured": false,
+    "description": "Forkify is a responsive recipe finder web app that allows users to search and explore over 1M recipes using an API with detailed recipe views and smooth navigation.",
+    "technologies": [
+      "JavaScript",
+      "API",
+      "HTML",
+      "CSS"
+    ],
+    "role": "Frontend Developer",
+    "outcome": null,
+    "features": [],
+    "detailPage": "/work/forkify",
+    "githubUrl": "https://github.com/AhmedRaza186/Forkify",
+    "liveUrl": "https://ahmedraza186.github.io/forkify/",
+    "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7418260292884836352/?originTrackingId=H0YOEYPhSFai%2B%2Fie%2BUP%2FXw%3D%3D"
+  },
+  {
+    "title": "NewsWave",
+    "slug": "newswave",
+    "year": 2025,
+    "category": "API Projects",
+    "featured": false,
+    "description": "A dynamic news web app built with JavaScript and APIs, featuring real-time news fetching, category-based filtering, search functionality, and a fully responsive UI.",
+    "technologies": [
+      "JavaScript",
+      "API",
+      "HTML",
+      "CSS"
+    ],
+    "role": "Frontend Developer",
+    "outcome": null,
+    "features": [],
+    "detailPage": "/work/newswave",
+    "githubUrl": "https://github.com/AhmedRaza186/NewsWave",
+    "liveUrl": "https://ahmedraza186.github.io/NewsWave/",
+    "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7417123938578755586/?originTrackingId=cUaDO8RqQMG2bDFJsU73gQ%3D%3D"
+  },
+  {
+    "title": "Atmos",
+    "slug": "atmos",
+    "year": 2025,
+    "category": "API Projects",
+    "featured": false,
+    "description": "A mini weather app built using the OpenWeather API that fetches real-time data, handles API errors, and displays live weather updates.",
+    "technologies": [
+      "JavaScript",
+      "API",
+      "HTML",
+      "CSS"
+    ],
+    "role": "Frontend Developer",
+    "outcome": null,
+    "features": [],
+    "detailPage": "/work/atmos",
+    "githubUrl": "https://github.com/AhmedRaza186/Atmos---The-weather-App",
+    "liveUrl": "https://ahmedraza186.github.io/Atmos---The-weather-App/",
+    "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7415374400100925440/?originTrackingId=yXqB5EowRx%2BcInkMb5Q7Sg%3D%3D"
+  }
+]

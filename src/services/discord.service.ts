@@ -29,9 +29,29 @@ export const initializeDiscordBot = () => {
     if (message.author.bot) return;
 
     if (message.content.startsWith('!learn ')) {
-      const rawText = message.content.replace('!learn ', '').trim();
-      
+      // Only allow-listed users, and only in the configured learning channel, may teach the AI.
+      const adminIds = (process.env.DISCORD_ADMIN_USER_IDS || '')
+        .split(',')
+        .map(id => id.trim())
+        .filter(Boolean);
+      const learningChannelId = process.env.DISCORD_LEARNING_CHANNEL_ID;
+
+      if (!adminIds.includes(message.author.id)) {
+        console.warn(`[Discord API] 🚫 Ignored !learn from non-admin ${message.author.username} (${message.author.id})`);
+        return;
+      }
+      if (!learningChannelId || message.channelId !== learningChannelId) {
+        console.warn(`[Discord API] 🚫 Ignored !learn outside the learning channel (${message.channelId})`);
+        return;
+      }
+
+      const rawText = message.content.slice('!learn '.length).trim();
+
       if (!rawText) return;
+      if (rawText.length > 1000) {
+        await message.reply('❌ Fact is too long (max 1000 characters).');
+        return;
+      }
 
       try {
         console.log(`[Discord API] 🧠 Processing learning command from ${message.author.username}...`);

@@ -1,25 +1,42 @@
 import express, { Express } from 'express';
 import cors from 'cors';
 import { errorHandler } from './middleware/error.middleware';
+import { rateLimit } from './middleware/rateLimit.middleware';
 import healthRoutes from './routes/health.routes';
 import chatRoutes from './routes/chat.routes';
 import feedbackRoutes from './routes/feedback.routes';
 
 const app: Express = express();
 
-const allowedOrigin = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, '');
+// Behind Vercel/other proxies: use X-Forwarded-For for req.ip
+app.set('trust proxy', 1);
+
+// FRONTEND_URL may list several origins, comma-separated
+// (e.g. "https://www.devahmedraza.com,https://devahmedraza.com").
+const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
+  .split(',')
+  .map(origin => origin.trim().replace(/\/$/, ''))
+  .filter(Boolean);
 
 // Middleware
 app.use(cors({
-  origin: allowedOrigin,
+  origin: allowedOrigins,
   credentials: true,
 }));
-app.use(express.json({ limit: '10mb' })); // Increased limit for audio base64 uploads
-
-// Routes
+// Routes (body limits are per-route: only feedback needs room for base64 audio)
 app.use('/api/health', healthRoutes);
-app.use('/api/chat', chatRoutes);
-app.use('/api/feedback', feedbackRoutes);
+app.use(
+  '/api/chat',
+  rateLimit({ name: 'chat', windowMs: 10 * 60 * 1000, max: 30 }),
+  express.json({ limit: '50kb' }),
+  chatRoutes
+);
+app.use(
+  '/api/feedback',
+  rateLimit({ name: 'feedback', windowMs: 60 * 60 * 1000, max: 5 }),
+  express.json({ limit: '8mb' }),
+  feedbackRoutes
+);
 
 // Error Handling Middleware
 app.use(errorHandler);

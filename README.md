@@ -1,12 +1,12 @@
 # Ahmed Raza's Portfolio Backend
 
-This is the backend service for [Ahmed Raza's Portfolio](https://ahmed-razas-portfolio.vercel.app). It is built with **Node.js, Express, TypeScript, Prisma, and the Groq SDK** to power an intelligent, context-aware AI chatbot that interacts with visitors on the frontend.
+This is the backend service for [Ahmed Raza's Portfolio](https://www.devahmedraza.com). It is built with **Node.js, Express, TypeScript, Prisma, and the Groq SDK** to power an intelligent, context-aware AI chatbot that interacts with visitors on the frontend.
 
 ## 🔗 Links
 
 - **Backend Repository:** [https://github.com/AhmedRaza186/AhmedRaza-sPortfolio-backend](https://github.com/AhmedRaza186/AhmedRaza-sPortfolio-backend)
 - **Live Backend API:** [https://ahmedrazassportfolio-backend.vercel.app](https://ahmedrazassportfolio-backend.vercel.app)
-- **Live Frontend Portfolio:** [https://ahmed-razas-portfolio.vercel.app](https://ahmed-razas-portfolio.vercel.app)
+- **Live Frontend Portfolio:** [https://www.devahmedraza.com](https://www.devahmedraza.com)
 
 ## ✨ Features
 
@@ -23,7 +23,7 @@ This is the backend service for [Ahmed Raza's Portfolio](https://ahmed-razas-por
 
 ### `GET /api/health`
 Health check endpoint to verify that the API is up and running.
-- **Response:** `{ "status": "ok", "message": "Server is healthy" }`
+- **Response:** `{ "status": "ok", "timestamp": "<ISO date>" }`
 
 ### `POST /api/chat`
 The main endpoint used by the frontend to communicate with the Groq AI model.
@@ -63,8 +63,11 @@ The main endpoint used by the frontend to communicate with the Groq AI model.
    ```env
    DATABASE_URL="your-neon-postgres-url"
    GROQ_API_KEY="your-groq-api-key"
-   FRONTEND_URL="http://localhost:5173"
-   GROQ_MODEL="llama3-8b-8192" # Or any preferred Groq model
+   FRONTEND_URL="http://localhost:5173" # comma-separated list of allowed origins
+   GROQ_MODEL="openai/gpt-oss-20b" # Default; any Groq chat model works
+   DISCORD_BOT_TOKEN="" # optional
+   DISCORD_LEARNING_CHANNEL_ID="" # optional
+   DISCORD_ADMIN_USER_IDS="" # comma-separated user IDs allowed to use !learn
    ```
 4. Generate the Prisma Client:
    ```bash
@@ -80,4 +83,4 @@ The main endpoint used by the frontend to communicate with the Groq AI model.
 
 This project is configured to be deployed seamlessly on Vercel. 
 - The `build` script in `package.json` is set to `"prisma generate && tsc"`, which ensures the Prisma client is freshly generated before compiling the TypeScript code.
-- Ensure all environment variables (including `FRONTEND_URL` without a trailing slash) are correctly set in the Vercel dashboard.
+- Ensure all environment variables (including `FRONTEND_URL`: comma-separated origins without trailing slashes, e.g. `https://www.devahmedraza.com,https://devahmedraza.com`) are correctly set in the Vercel dashboard.

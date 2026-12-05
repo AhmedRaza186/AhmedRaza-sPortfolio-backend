@@ -31,6 +31,11 @@ export const handleChatMessage = async (
       return;
     }
 
+    if (sessionId !== undefined && sessionId !== null && (typeof sessionId !== 'string' || !/^[0-9a-f-]{36}$/i.test(sessionId))) {
+      res.status(400).json({ success: false, error: 'Invalid sessionId' });
+      return;
+    }
+
     let currentSessionId = sessionId;
     console.log(`[Chat API] User prompt: "${trimmedMessage.substring(0, 50)}${trimmedMessage.length > 50 ? '...' : ''}"`);
 
@@ -92,14 +97,16 @@ export const handleChatMessage = async (
       },
     });
 
-    // Notify Discord
-    await notifyAIInteraction(trimmedMessage, aiResponseContent);
-
     // Update the session's updatedAt timestamp
     await prisma.chatSession.update({
       where: { id: currentSessionId },
       data: { updatedAt: new Date() },
     });
+
+    // Notify Discord in the background — never delay or fail the user's reply because of it
+    notifyAIInteraction(trimmedMessage, aiResponseContent).catch(err =>
+      console.error('[Chat API] Discord notification failed:', err)
+    );
 
     res.status(200).json({
       success: true,

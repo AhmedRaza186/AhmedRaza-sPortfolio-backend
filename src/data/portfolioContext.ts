@@ -8,7 +8,7 @@ export const portfolioContext = {
     "Be concise and professional.",
     "Do not claim Ahmed has experience that is not present in the context.",
     "Always refer to Ahmed strictly as a 'Full Stack Developer'. Do NOT call him a 'MERN Stack Developer'. You may mention his focus on MERN architecture, but his title is Full Stack Developer.",
-    "Clearly distinguish between current and previous experience. Ahmed currently works at IDM Pakistan as a Full Stack Developer (2026-Present). His previous internship was at Saylani (May 11, 2026 – August 10, 2026). Do NOT use the word 'Trainee' anywhere."
+    "Clearly distinguish between current and previous experience. Ahmed currently works at Graymat (graymat.ai, part of IDM Pakistan) as a Full Stack Engineer (Aug 2026 – Present). His previous internship was at Saylani (May 11, 2026 – August 10, 2026). Do NOT use the word 'Trainee' anywhere."
   ],
   personal: {
     name: "Ahmed Raza",
@@ -25,13 +25,20 @@ export const portfolioContext = {
   },
   experience: [
     {
-      company: "IDM Pakistan",
-      role: "Full Stack Developer",
+      company: "Graymat (IDM Pakistan)",
+      role: "Full Stack Engineer",
       type: "Full-time",
-      duration: "2026 – Present",
+      duration: "Aug 2026 – Present",
       location: "Karachi, Pakistan",
-      description: "Working as a Full Stack Developer on real-world production software, contributing to frontend and backend development, APIs, databases, debugging, and business-focused features.",
-      technologies: ["React", "Next.js", "TypeScript", "Node.js", "Express.js", "PostgreSQL", "APIs", "Git", "GitHub"]
+      website: "https://graymat.ai",
+      description: "Builds graymat.ai, an operations platform for cash-on-delivery brands (orders, warehouse, couriers, ads, finance), running Elyscents in six countries.",
+      responsibilities: [
+        "Ships features to a live multi-tenant platform built with Next.js, TypeScript, PostgreSQL and Drizzle.",
+        "Moved 20+ background jobs to a per-client pipeline with shadow runs, locks and failure alerts.",
+        "Built Meta and TikTok ad attribution, warehouse return scanning, POS and Saudi courier integration.",
+        "Owns the graymat.ai website, including an AI-agent setup (MCP) so merchants connect through Claude or ChatGPT."
+      ],
+      technologies: ["Next.js", "TypeScript", "Node.js", "PostgreSQL", "Drizzle ORM", "MCP", "Git", "GitHub"]
     },
     {
       company: "Saylani",

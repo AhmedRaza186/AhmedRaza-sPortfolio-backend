@@ -69,7 +69,7 @@ export const portfolioContext = {
   contact: {
     email: "ahmedrazamun@gmail.com",
     github: "https://github.com/AhmedRaza186",
-    linkedin: "https://www.linkedin.com/in/ahmed-raza-14188b35b/",
+    linkedin: "https://www.linkedin.com/in/ahmed-raza-mun/",
     whatsapp: "923320397145"
   },
   links: {
@@ -82,7 +82,7 @@ export const portfolioContext = {
     experience: "/experience",
     contact: "/contact",
     github: "https://github.com/AhmedRaza186",
-    linkedin: "https://www.linkedin.com/in/ahmed-raza-14188b35b/",
+    linkedin: "https://www.linkedin.com/in/ahmed-raza-mun/",
     whatsapp: "https://wa.me/923320397145",
     cv: "/assets/personal/Ahmed_Raza_CV.pdf"
   },

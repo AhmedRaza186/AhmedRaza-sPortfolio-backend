@@ -1,5 +1,101 @@
 [
   {
+    "title": "Graymat",
+    "slug": "graymat",
+    "year": 2026,
+    "category": "Professional Work / Full Stack / AI",
+    "featured": true,
+    "description": "My full-time work at IDM Pakistan: Graymat, the operations platform for cash-on-delivery brands that runs Elyscents across six countries — orders, warehouse, couriers, ads and finance.",
+    "technologies": [
+      "Next.js",
+      "TypeScript",
+      "PostgreSQL",
+      "Drizzle ORM",
+      "Node.js",
+      "MCP",
+      "Meta Ads API",
+      "TikTok Ads API"
+    ],
+    "role": "Full Stack Engineer (IDM Pakistan)",
+    "outcome": "A more reliable platform running a brand across six countries, with per-client isolation for background work, ad spend tied to delivered orders, and a website merchants can query through AI assistants.",
+    "features": [
+      "Per-client job pipeline",
+      "Ad attribution",
+      "Warehouse & POS",
+      "Courier integrations",
+      "graymat.ai + MCP"
+    ],
+    "detailPage": "/work/graymat",
+    "githubUrl": null,
+    "liveUrl": "https://graymat.ai/",
+    "demoUrl": null
+  },
+  {
+    "title": "Chota Boss OS",
+    "slug": "chota-boss-os",
+    "year": 2026,
+    "category": "Full Stack / Business Software / AI",
+    "featured": true,
+    "description": "A complete internal operating system for a trading company: sales, inventory, procurement, finance, team and reports with role-based access, an AI executive assistant, Shopify and WhatsApp integrations, and a luxury storefront.",
+    "technologies": [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "Express.js",
+      "Prisma",
+      "PostgreSQL",
+      "Gemini AI",
+      "Shopify API",
+      "WhatsApp Cloud API",
+      "Vitest"
+    ],
+    "role": "Full Stack Developer & Product Owner",
+    "outcome": "A realistic, working business operating system — dashboard, storefront, AI assistant and integrations — built as the software for a short-form video series about building software for \"Chota Boss\".",
+    "features": [
+      "Role-based access",
+      "Boss AI",
+      "Shopify integration",
+      "WhatsApp agent",
+      "Luxury storefront",
+      "Tested & audited"
+    ],
+    "detailPage": "/work/chota-boss-os",
+    "githubUrl": null,
+    "liveUrl": null,
+    "demoUrl": null
+  },
+  {
+    "title": "TandemBridge",
+    "slug": "tandembridge",
+    "year": 2026,
+    "category": "AI / Developer Tools",
+    "featured": true,
+    "description": "A local orchestrator that turns one project description into a working app, built by a team of AI coding agents — plan, build, review and commit, with live progress and phone alerts.",
+    "technologies": [
+      "Node.js",
+      "SQLite",
+      "MCP",
+      "Claude Code",
+      "Codex",
+      "Gemini CLI",
+      "Antigravity",
+      "Git"
+    ],
+    "role": "Creator",
+    "outcome": "An open-source tool I use to build real projects (including Chota Boss OS) with several AI agents at once, with every change reviewable on its own branch.",
+    "features": [
+      "Multi-agent workflow",
+      "Guard rails",
+      "Live watch terminal",
+      "Alerts",
+      "Shared memory over MCP"
+    ],
+    "detailPage": "/work/tandembridge",
+    "githubUrl": "https://github.com/AhmedRaza186/TandemBridge",
+    "liveUrl": null,
+    "demoUrl": null
+  },
+  {
     "title": "Auto-QA",
     "slug": "auto-qa",
     "year": 2026,
@@ -79,11 +175,92 @@
     "demoUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7462879830749937664/?originTrackingId=0Y7VVCDTRgK9qnq1ZIxfIA%3D%3D"
   },
   {
+    "title": "Oral Max",
+    "slug": "oral-max",
+    "year": 2026,
+    "category": "Frontend / Creative Web",
+    "featured": false,
+    "description": "A cinematic product site redesign for the Oral Max Sonic PRO toothbrush, with 3D scenes, scroll-driven storytelling and a mobile-optimised experience.",
+    "technologies": [
+      "React",
+      "Three.js",
+      "React Three Fiber",
+      "GSAP",
+      "Lenis",
+      "Motion",
+      "Vite"
+    ],
+    "role": "Frontend Developer",
+    "outcome": "A fast, cinematic product site that presents a local brand at an international level.",
+    "features": [
+      "3D product scenes",
+      "Scroll storytelling",
+      "Mobile-first performance",
+      "Resilient WebGL"
+    ],
+    "detailPage": "/work/oral-max",
+    "githubUrl": "https://github.com/AhmedRaza186/OralMax-Redesign",
+    "liveUrl": "https://oralmax.vercel.app/",
+    "demoUrl": null
+  },
+  {
+    "title": "PicThroughCode",
+    "slug": "picthroughcode",
+    "year": 2026,
+    "category": "Frontend / Creative Tools",
+    "featured": false,
+    "description": "Turns your photo into a living ASCII portrait that blinks and follows your cursor, then exports it as one HTML file or a 9:16 reel — free, no AI, runs fully in the browser.",
+    "technologies": [
+      "JavaScript",
+      "Canvas",
+      "WebCodecs",
+      "Web Audio API",
+      "HTML",
+      "CSS"
+    ],
+    "role": "Creator",
+    "outcome": "A free, privacy-friendly tool people use to make code-themed portraits and reels.",
+    "features": [
+      "Living portrait",
+      "Get the code",
+      "Reel studio"
+    ],
+    "detailPage": "/work/picthroughcode",
+    "githubUrl": "https://github.com/AhmedRaza186/picthroughcode",
+    "liveUrl": "https://picthroughcode.vercel.app/",
+    "demoUrl": null
+  },
+  {
+    "title": "Perfume AI Assistant",
+    "slug": "perfume-ai-assistant",
+    "year": 2026,
+    "category": "AI / Full Stack",
+    "featured": false,
+    "description": "An AI shopping assistant for a perfume store: customers chat in English or Roman Urdu to find a fragrance, with an admin panel behind it.",
+    "technologies": [
+      "Next.js",
+      "PostgreSQL",
+      "Neon",
+      "AI"
+    ],
+    "role": "Full Stack Developer",
+    "outcome": "A working AI shopping assistant prototype for e-commerce.",
+    "features": [
+      "Fragrance finder chat",
+      "Roman Urdu support",
+      "Admin panel"
+    ],
+    "detailPage": "/work/perfume-ai-assistant",
+    "githubUrl": "https://github.com/AhmedRaza186/perfume-ai-assistant",
+    "liveUrl": "https://perfume-ai-assistant.vercel.app/",
+    "demoUrl": null
+  },
+  {
     "title": "User Management System",
     "slug": "user-management-system",
     "year": 2025,
     "category": "Authentication / Full Stack",
-    "featured": true,
+    "featured": false,
     "description": "Full-stack community management application with authentication, OTP verification, profile management, image uploads, search, filtering, and a dynamic member dashboard.",
     "technologies": [
       "HTML",

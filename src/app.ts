@@ -25,6 +25,14 @@ app.use(cors({
 }));
 // Routes (body limits are per-route: only feedback needs room for base64 audio)
 app.use('/api/health', healthRoutes);
+// Visitor country for region-based pricing. Vercel adds this header at the edge;
+// only the 2-letter code is returned and nothing is stored.
+app.get('/api/geo', (req, res) => {
+  const raw = req.headers['x-vercel-ip-country'];
+  const country = typeof raw === 'string' && /^[A-Z]{2}$/.test(raw) ? raw : null;
+  res.set('Cache-Control', 'private, max-age=3600');
+  res.json({ country });
+});
 app.use(
   '/api/chat',
   rateLimit({ name: 'chat', windowMs: 10 * 60 * 1000, max: 30 }),

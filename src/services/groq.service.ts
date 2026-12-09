@@ -41,6 +41,29 @@ const buildFactualContext = (askText: string) => {
 };
 
 const MAX_REPLY_TOKENS = 800;
+
+// Tried in order; GROQ_MODEL (if set) goes first. GROQ_FALLBACK_MODELS overrides the rest (comma-separated).
+const chatModels = () => {
+  const first = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
+  const rest = (process.env.GROQ_FALLBACK_MODELS || 'openai/gpt-oss-120b,qwen/qwen3.8-27b')
+    .split(',')
+    .map((m) => m.trim())
+    .filter(Boolean);
+  return [first, ...rest.filter((m) => m !== first)];
+};
+
+// 429 = too many requests/tokens this minute; 413 = this request alone is over the per-minute budget
+const isRateLimit = (error: unknown) => {
+  const e = error as { status?: number; error?: { error?: { code?: string } }; message?: string };
+  return e?.status === 429 || (e?.status === 413 && /rate_limit|tokens per minute/i.test(String(e?.message)));
+};
+
+export class RateLimitedError extends Error {
+  status = 429;
+  constructor() {
+    super('All AI models are busy right now');
+  }
+}
 const MAX_HISTORY_CHARS = 1200; // per earlier message; long old answers are clipped
 
 export const generateAIResponse = async (history: { role: string; content: string }[], userMessage: string): Promise<string> => {
@@ -112,21 +135,34 @@ ${factualContext}
     { role: 'user', content: userMessage }
   ];
 
-  const model = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
-
-  try {
-    const chatCompletion = await groq.chat.completions.create({
-      messages,
-      model,
-      temperature: 0.2, // Keep responses grounded and factual
-      max_tokens: MAX_REPLY_TOKENS,
-    });
-
-    return chatCompletion.choices[0]?.message?.content || "I couldn't generate a response at this time.";
-  } catch (error) {
-    console.error('[Groq Service Error]', error);
-    throw new Error(`Groq failed: ${error instanceof Error ? error.message : 'Unknown'}`);
+  // Each Groq model has its own per-minute token budget, so when one is used up
+  // the same request goes to the next model instead of failing.
+  let lastError: unknown;
+  for (const model of chatModels()) {
+    try {
+      const chatCompletion = await groq.chat.completions.create({
+        messages,
+        model,
+        temperature: 0.2, // Keep responses grounded and factual
+        max_tokens: MAX_REPLY_TOKENS,
+        // Qwen would otherwise put its thinking in the reply
+        ...(model.startsWith('qwen/') ? { reasoning_format: 'hidden' as const } : {}),
+      }, { maxRetries: 0 }); // no waiting on a busy model: the next one is tried right away
+      const content = (chatCompletion.choices[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+      if (model !== chatModels()[0]) console.log(`[Groq] Answered with fallback model ${model}`);
+      return content || "I couldn't generate a response at this time.";
+    } catch (error) {
+      lastError = error;
+      if (isRateLimit(error)) {
+        console.warn(`[Groq] ${model} is at its rate limit, trying the next model`);
+        continue;
+      }
+      console.error('[Groq Service Error]', error);
+      throw new Error(`Groq failed: ${error instanceof Error ? error.message : 'Unknown'}`);
+    }
   }
+  console.error('[Groq] Every model is at its rate limit', lastError);
+  throw new RateLimitedError();
 };
 
 export const processLearnedFact = async (rawInput: string): Promise<string> => {

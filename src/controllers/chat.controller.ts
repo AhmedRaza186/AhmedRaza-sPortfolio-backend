@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import prisma from '../lib/prisma';
-import { generateAIResponse } from '../services/groq.service';
+import { generateAIResponse, RateLimitedError } from '../services/groq.service';
 import { notifyAIInteraction } from '../services/discord.service';
 
 export const handleChatMessage = async (
@@ -118,6 +118,12 @@ export const handleChatMessage = async (
     console.error('\n[Chat API] ERROR during chat processing:');
     console.error(`[Chat API] Message: ${error.message}`);
     console.error(error);
+    if (error instanceof RateLimitedError) {
+      // The chat UI shows a "please wait a moment" message for 429
+      res.setHeader('Retry-After', '60');
+      res.status(429).json({ success: false, error: 'The assistant is busy right now. Please try again in a minute.' });
+      return;
+    }
     next(error);
   }
 };

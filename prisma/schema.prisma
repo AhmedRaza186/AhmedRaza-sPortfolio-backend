@@ -38,3 +38,18 @@ model LearnedFact {
   fact      String   // The clean, English translated instruction
   createdAt DateTime @default(now())
 }
+
+// One-tap visitor reactions: page thumbs, project reactions, the "one thing
+// to improve" exit note. No IP or identity is stored.
+model Reaction {
+  id        String   @id @default(uuid())
+  kind      String   // page | project | exit
+  path      String   // the page it was given on
+  target    String?  // project slug for kind=project
+  value     String   // up | down | useful | want | unclear | note
+  note      String?
+  persona   String?  // client | recruiter | developer | explorer
+  createdAt DateTime @default(now())
+
+  @@index([kind, createdAt])
+}

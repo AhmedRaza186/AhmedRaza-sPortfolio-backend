@@ -5,6 +5,7 @@ import { rateLimit } from './middleware/rateLimit.middleware';
 import healthRoutes from './routes/health.routes';
 import chatRoutes from './routes/chat.routes';
 import feedbackRoutes from './routes/feedback.routes';
+import reactionRoutes from './routes/reaction.routes';
 
 const app: Express = express();
 
@@ -45,6 +46,7 @@ app.use(
   express.json({ limit: '8mb' }),
   feedbackRoutes
 );
+app.use('/api/reactions', express.json({ limit: '5kb' }), reactionRoutes);
 
 // Error Handling Middleware
 app.use(errorHandler);

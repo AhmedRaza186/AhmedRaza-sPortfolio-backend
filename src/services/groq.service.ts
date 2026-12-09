@@ -6,6 +6,43 @@ const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
 });
 
+// Groq's on-demand tier allows 8000 tokens per minute and counts the whole
+// request (prompt + max_tokens), so the context is kept small:
+// - compact JSON: no indentation, no empty fields, no slug (detailPage has it)
+// - every project goes in as a short entry; the long fields (role, outcome,
+//   features, links) only for projects the visitor is asking about
+type Project = (typeof portfolioContext.projects)[number];
+const DETAIL_FIELDS = ['role', 'outcome', 'features', 'githubUrl', 'liveUrl', 'demoUrl'] as const;
+// Slug words too common in normal questions to mean a specific project
+const COMMON_WORDS = new Set(['assistant', 'management', 'system', 'number', 'setup', 'estates', 'store']);
+
+const compact = (value: unknown) => JSON.stringify(value, (key, v) => {
+  if (key === 'aiInstructions' || key === 'slug') return undefined;
+  if (v === null || v === '' || (key === 'featured' && v === false)) return undefined;
+  if (Array.isArray(v) && v.length === 0) return undefined;
+  return v;
+});
+
+// A project counts as "asked about" when its title or a distinctive word of its slug appears.
+const mentions = (p: Project, text: string) => {
+  const t = text.toLowerCase();
+  if (t.includes(p.title.toLowerCase())) return true;
+  return p.slug.split('-').some((w) => w.length >= 5 && !COMMON_WORDS.has(w) && t.includes(w));
+};
+
+const buildFactualContext = (askText: string) => {
+  const projects = portfolioContext.projects.map((p) => {
+    if (mentions(p, askText)) return p;
+    const brief: Record<string, unknown> = { ...p };
+    DETAIL_FIELDS.forEach((f) => delete brief[f]);
+    return brief;
+  });
+  return compact({ ...portfolioContext, projects });
+};
+
+const MAX_REPLY_TOKENS = 800;
+const MAX_HISTORY_CHARS = 1200; // per earlier message; long old answers are clipped
+
 export const generateAIResponse = async (history: { role: string; content: string }[], userMessage: string): Promise<string> => {
   if (!process.env.GROQ_API_KEY) {
     throw new Error('GROQ_API_KEY is missing. Cannot generate AI response.');
@@ -23,6 +60,10 @@ export const generateAIResponse = async (history: { role: string; content: strin
       learnedFactsSection += `${index + 1}. ${fact.fact}\n`;
     });
   }
+
+  // The current question plus the previous user turn, so follow-ups like "uska GitHub?" still match
+  const lastUserTurn = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
+  const factualContext = buildFactualContext(`${userMessage} ${lastUserTurn}`);
 
   const systemPrompt = `You are the AI assistant for Ahmed Raza's portfolio.
 You must answer questions about Ahmed using ONLY the provided factual context below.${learnedFactsSection}
@@ -58,13 +99,16 @@ Navigation Links:
 - NEVER invent or hallucinate URLs. ONLY use URLs from the \`links\` object in the Factual Context.
 - Direct link requests (e.g., "LinkedIn do") should be answered briefly with the actual link.
 
-Factual Context:
-${JSON.stringify(portfolioContext, (key, value) => key === 'aiInstructions' ? undefined : value, 2)}
+Factual Context (projects not being discussed are listed briefly; their full details and links are on their detailPage):
+${factualContext}
 `;
 
   const messages: Groq.Chat.ChatCompletionMessageParam[] = [
     { role: 'system', content: systemPrompt },
-    ...history.map(msg => ({ role: msg.role as 'user' | 'assistant', content: msg.content })),
+    ...history.map(msg => ({
+      role: msg.role as 'user' | 'assistant',
+      content: msg.content.length > MAX_HISTORY_CHARS ? `${msg.content.slice(0, MAX_HISTORY_CHARS)}…` : msg.content,
+    })),
     { role: 'user', content: userMessage }
   ];
 
@@ -75,7 +119,7 @@ ${JSON.stringify(portfolioContext, (key, value) => key === 'aiInstructions' ? un
       messages,
       model,
       temperature: 0.2, // Keep responses grounded and factual
-      max_tokens: 1024,
+      max_tokens: MAX_REPLY_TOKENS,
     });
 
     return chatCompletion.choices[0]?.message?.content || "I couldn't generate a response at this time.";

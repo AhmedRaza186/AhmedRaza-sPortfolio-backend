@@ -68,11 +68,12 @@ export const handleChatMessage = async (
       },
     });
 
-    // Retrieve recent history (last 10 messages, excluding the one we just saved)
+    // Retrieve recent history (last 6 messages, excluding the one we just saved);
+    // kept short so the request stays under Groq's per-minute token limit
     const recentMessages = await prisma.chatMessage.findMany({
       where: { sessionId: currentSessionId, id: { not: userMessageRecord.id } },
       orderBy: { createdAt: 'desc' },
-      take: 10,
+      take: 6,
     });
     
     // Reverse to chronological order

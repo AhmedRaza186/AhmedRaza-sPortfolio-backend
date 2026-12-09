@@ -30,7 +30,7 @@ const mentions = (p: Project, text: string) => {
   return p.slug.split('-').some((w) => w.length >= 5 && !COMMON_WORDS.has(w) && t.includes(w));
 };
 
-export type Visitor = { persona?: string | null; region?: string | null };
+export type Visitor = { persona?: string | null; region?: string | null; voice?: boolean };
 const REGIONS = ['PK', 'GULF', 'UKEU', 'NA', 'ROW'] as const;
 type Region = (typeof REGIONS)[number];
 export const isRegion = (r: unknown): r is Region => typeof r === 'string' && (REGIONS as readonly string[]).includes(r);
@@ -119,7 +119,8 @@ Voice:
 - Speak about Ahmed in the third person ("Ahmed built…"). Warm, confident and specific; never salesy, never exaggerated.
 - Default length: 2–5 short sentences, or a few bullets. Go longer only when the visitor asks for detail.
 - Answer the actual question first. When it helps, end with one natural next step (a page link or the WhatsApp link).
-- ${visitorLine}
+- ${visitorLine}${visitor.voice ? `
+- THIS ANSWER WILL BE SPOKEN ALOUD by the site's voice guide: 1–3 short sentences, plain words, no lists, no headings, no "Related:" section. You may still add one link at the very end if it truly helps.` : ''}
 
 Services & prices:
 - Quote only the services and prices in the context (they are already in this visitor's currency) and say they are starting prices; the final number comes as a fixed quote.

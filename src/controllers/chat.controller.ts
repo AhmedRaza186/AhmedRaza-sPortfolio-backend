@@ -88,10 +88,11 @@ export const handleChatMessage = async (
     
     // Call Groq
     // Optional hints from the site: who the visitor said they are and their pricing region
-    const { persona, region } = req.body ?? {};
+    const { persona, region, channel } = req.body ?? {};
     const aiResponseContent = await generateAIResponse(history, trimmedMessage, {
       persona: typeof persona === 'string' && PERSONAS.includes(persona) ? persona : null,
       region: isRegion(region) ? region : null,
+      voice: channel === 'voice',
     });
     
     console.log(`[Chat API] AI response generated successfully!`);

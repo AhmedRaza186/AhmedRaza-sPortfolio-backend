@@ -40,3 +40,25 @@ const out = projects.map((p) => ({
 
 await writeFile(target, JSON.stringify(out, null, 2) + '\n', 'utf8');
 console.log(`Synced ${out.length} projects -> ${path.relative(backendRoot, target)}`);
+
+// Services and prices from the frontend's pricing.js, one price string per region,
+// so the assistant quotes exactly what the Pricing section shows.
+const frontendData = path.dirname(source);
+const { packages, regions } = await import(pathToFileURL(path.join(frontendData, 'pricing.js')).href);
+const services = packages.map((p) => ({
+  name: p.name,
+  pitch: p.pitch,
+  includes: p.includes,
+  monthly: Boolean(p.monthly),
+  price: Object.fromEntries(Object.entries(p.price).map(([r, n]) => [r, regions[r].format(n) + (p.monthly ? ' / month' : '')])),
+}));
+const servicesTarget = path.join(backendRoot, 'src', 'data', 'services.generated.json');
+await writeFile(servicesTarget, JSON.stringify(services, null, 2) + '\n', 'utf8');
+console.log(`Synced ${services.length} services -> ${path.relative(backendRoot, servicesTarget)}`);
+
+// Article list (no bodies) from writing.js
+const { writingArticles } = await import(pathToFileURL(path.join(frontendData, 'writing.js')).href);
+const writing = writingArticles.map((a) => ({ title: a.title, date: a.date, description: a.description, link: `/writing/${a.slug}` }));
+const writingTarget = path.join(backendRoot, 'src', 'data', 'writing.generated.json');
+await writeFile(writingTarget, JSON.stringify(writing, null, 2) + '\n', 'utf8');
+console.log(`Synced ${writing.length} articles -> ${path.relative(backendRoot, writingTarget)}`);

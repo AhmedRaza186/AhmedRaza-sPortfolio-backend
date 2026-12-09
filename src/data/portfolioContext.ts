@@ -1,4 +1,6 @@
 import generatedProjects from './projects.generated.json';
+import generatedServices from './services.generated.json';
+import generatedWriting from './writing.generated.json';
 
 export const portfolioContext = {
   aiInstructions: [
@@ -72,7 +74,10 @@ export const portfolioContext = {
     "Saylani Web & App Development Course Completion (2026)"
   ],
 
-  services: [],
+  // From the frontend's pricing.js (npm run sync:data). Prices are per visitor region.
+  services: generatedServices,
+  pricingNote: "Prices are starting points. The final number depends on what you need, and you get a fixed quote before anything starts.",
+  writing: generatedWriting,
   contact: {
     email: "ahmedrazamun@gmail.com",
     github: "https://github.com/AhmedRaza186",

@@ -1,6 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import prisma from '../lib/prisma';
-import { generateAIResponse, RateLimitedError } from '../services/groq.service';
+import { generateAIResponse, isRegion, RateLimitedError } from '../services/groq.service';
+
+const PERSONAS = ['client', 'recruiter', 'developer', 'explorer'];
 import { notifyAIInteraction } from '../services/discord.service';
 
 export const handleChatMessage = async (
@@ -85,7 +87,12 @@ export const handleChatMessage = async (
     console.log(`[Chat API] Querying Groq AI with ${history.length} previous messages...`);
     
     // Call Groq
-    const aiResponseContent = await generateAIResponse(history, trimmedMessage);
+    // Optional hints from the site: who the visitor said they are and their pricing region
+    const { persona, region } = req.body ?? {};
+    const aiResponseContent = await generateAIResponse(history, trimmedMessage, {
+      persona: typeof persona === 'string' && PERSONAS.includes(persona) ? persona : null,
+      region: isRegion(region) ? region : null,
+    });
     
     console.log(`[Chat API] AI response generated successfully!`);
 

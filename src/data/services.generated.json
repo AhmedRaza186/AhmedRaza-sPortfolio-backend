@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Landing Page",
+    "pitch": "One sharp page that explains what you sell and turns visitors into WhatsApp leads.",
+    "includes": [
+      "Single responsive page",
+      "WhatsApp & call buttons",
+      "Basic SEO & fast loading",
+      "Delivered in about a week"
+    ],
+    "monthly": false,
+    "price": {
+      "PK": "Rs 20,000",
+      "GULF": "AED 750",
+      "UKEU": "£250",
+      "NA": "$300",
+      "ROW": "$150"
+    }
+  },
+  {
+    "name": "Business Website",
+    "pitch": "A full website for your brand: pages, products or services, and a way for customers to reach you.",
+    "includes": [
+      "Up to 8 pages",
+      "Product or service catalogue",
+      "Contact forms & WhatsApp",
+      "SEO setup & analytics"
+    ],
+    "monthly": false,
+    "price": {
+      "PK": "Rs 70,000",
+      "GULF": "AED 2,500",
+      "UKEU": "£800",
+      "NA": "$1,000",
+      "ROW": "$500"
+    }
+  },
+  {
+    "name": "Custom Software",
+    "pitch": "Dashboards, admin portals and internal tools that run your operations, like Chota Boss OS.",
+    "includes": [
+      "Admin dashboard & roles",
+      "Orders, stock, finance modules",
+      "Integrations (Shopify, WhatsApp)",
+      "Scoped to your workflow"
+    ],
+    "monthly": false,
+    "price": {
+      "PK": "Rs 120,000",
+      "GULF": "AED 4,500",
+      "UKEU": "£1,500",
+      "NA": "$1,800",
+      "ROW": "$900"
+    }
+  },
+  {
+    "name": "AI Assistant",
+    "pitch": "An assistant that answers customers and takes orders on your site or WhatsApp, even at 3 a.m.",
+    "includes": [
+      "Trained on your products & FAQs",
+      "Website or WhatsApp",
+      "Text and voice notes",
+      "Hands off to you when needed"
+    ],
+    "monthly": false,
+    "price": {
+      "PK": "Rs 40,000",
+      "GULF": "AED 1,500",
+      "UKEU": "£450",
+      "NA": "$550",
+      "ROW": "$300"
+    }
+  },
+  {
+    "name": "Care Plan",
+    "pitch": "Hosting, updates, small changes and support, so your site keeps working while you run the business.",
+    "includes": [
+      "Hosting & uptime checks",
+      "Small content changes",
+      "Security & dependency updates",
+      "WhatsApp support"
+    ],
+    "monthly": true,
+    "price": {
+      "PK": "Rs 5,000 / month",
+      "GULF": "AED 200 / month",
+      "UKEU": "£60 / month",
+      "NA": "$75 / month",
+      "ROW": "$35 / month"
+    }
+  }
+]

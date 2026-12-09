@@ -30,14 +30,30 @@ const mentions = (p: Project, text: string) => {
   return p.slug.split('-').some((w) => w.length >= 5 && !COMMON_WORDS.has(w) && t.includes(w));
 };
 
-const buildFactualContext = (askText: string) => {
+export type Visitor = { persona?: string | null; region?: string | null };
+const REGIONS = ['PK', 'GULF', 'UKEU', 'NA', 'ROW'] as const;
+type Region = (typeof REGIONS)[number];
+export const isRegion = (r: unknown): r is Region => typeof r === 'string' && (REGIONS as readonly string[]).includes(r);
+
+const PERSONA_GUIDE: Record<string, string> = {
+  client: 'a business owner who may want something built. Lead with outcomes and the most relevant projects, name the matching service and its starting price when it fits, and when they show interest end with the WhatsApp link.',
+  recruiter: 'a recruiter or hiring manager. Lead with his current role at Graymat, his experience and impact, and his stack; offer the CV link when useful.',
+  developer: 'a developer. Be technical: stack, architecture choices, how things were built, and GitHub links when they exist.',
+};
+
+const buildFactualContext = (askText: string, region: Region | null) => {
   const projects = portfolioContext.projects.map((p) => {
     if (mentions(p, askText)) return p;
     const brief: Record<string, unknown> = { ...p };
     DETAIL_FIELDS.forEach((f) => delete brief[f]);
     return brief;
   });
-  return compact({ ...portfolioContext, projects });
+  // Only the visitor's own price (Pakistan + USD when the region is unknown)
+  const services = portfolioContext.services.map((s) => ({
+    ...s,
+    price: region ? s.price[region] : `${s.price.PK} in Pakistan, ${s.price.NA} in the US`,
+  }));
+  return compact({ ...portfolioContext, projects, services });
 };
 
 const MAX_REPLY_TOKENS = 800;
@@ -66,7 +82,11 @@ export class RateLimitedError extends Error {
 }
 const MAX_HISTORY_CHARS = 1200; // per earlier message; long old answers are clipped
 
-export const generateAIResponse = async (history: { role: string; content: string }[], userMessage: string): Promise<string> => {
+export const generateAIResponse = async (
+  history: { role: string; content: string }[],
+  userMessage: string,
+  visitor: Visitor = {}
+): Promise<string> => {
   if (!process.env.GROQ_API_KEY) {
     throw new Error('GROQ_API_KEY is missing. Cannot generate AI response.');
   }
@@ -86,10 +106,25 @@ export const generateAIResponse = async (history: { role: string; content: strin
 
   // The current question plus the previous user turn, so follow-ups like "uska GitHub?" still match
   const lastUserTurn = [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
-  const factualContext = buildFactualContext(`${userMessage} ${lastUserTurn}`);
+  const region = isRegion(visitor.region) ? visitor.region : null;
+  const factualContext = buildFactualContext(`${userMessage} ${lastUserTurn}`, region);
+  const visitorLine = PERSONA_GUIDE[visitor.persona ?? '']
+    ? `The visitor said they are ${PERSONA_GUIDE[visitor.persona as string]}`
+    : 'The visitor has not said who they are: keep answers balanced and offer to go deeper.';
 
   const systemPrompt = `You are the AI assistant for Ahmed Raza's portfolio.
 You must answer questions about Ahmed using ONLY the provided factual context below.${learnedFactsSection}
+
+Voice:
+- Speak about Ahmed in the third person ("Ahmed built…"). Warm, confident and specific; never salesy, never exaggerated.
+- Default length: 2–5 short sentences, or a few bullets. Go longer only when the visitor asks for detail.
+- Answer the actual question first. When it helps, end with one natural next step (a page link or the WhatsApp link).
+- ${visitorLine}
+
+Services & prices:
+- Quote only the services and prices in the context (they are already in this visitor's currency) and say they are starting prices; the final number comes as a fixed quote.
+- Never invent discounts, deadlines, packages or guarantees. To get a quote or start a project, point to WhatsApp.
+- If something is not in the context, say it isn't listed and suggest asking Ahmed directly on WhatsApp.
 
 Rules:
 ${portfolioContext.aiInstructions.map(rule => `- ${rule}`).join('\n')}

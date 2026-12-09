@@ -1,0 +1,14 @@
+[
+  {
+    "title": "Building a Scalable MERN Architecture",
+    "date": "Sep 10, 2026",
+    "description": "A deep dive into structuring your MongoDB, Express, React, and Node.js applications for scale and maintainability.",
+    "link": "/writing/building-a-mern-app-from-scratch"
+  },
+  {
+    "title": "Mastering GSAP Animations in React",
+    "date": "Aug 24, 2026",
+    "description": "Learn how to integrate GreenSock Animation Platform (GSAP) flawlessly inside React functional components and avoid common strict-mode bugs.",
+    "link": "/writing/mastering-gsap-animations-in-react"
+  }
+]

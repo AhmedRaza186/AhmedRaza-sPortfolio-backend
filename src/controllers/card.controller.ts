@@ -1,6 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
 import { createHash, randomBytes } from 'crypto';
-import { v2 as cloudinary } from 'cloudinary';
 import nodemailer from 'nodemailer';
 import prisma from '../lib/prisma';
 import { escapeHtml } from '../lib/escapeHtml';
@@ -11,12 +10,6 @@ import { tokenOk } from '../lib/adminToken';
  * public. The visitor keeps a random remove token (we store its hash), so they
  * can take their card down without an account.
  */
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
-
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
   port: Number(process.env.SMTP_PORT) || 587,
@@ -24,15 +17,36 @@ const transporter = nodemailer.createTransport({
   auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
 });
 
-const AVATAR_RE = /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$/;
-const MAX_AVATAR = 400 * 1024; // base64 chars, ~300 KB image
+// The 2D character is a config, not an image. Same lists as the frontend's src/lib/avatar.js.
+const AVATAR_ENUMS: Record<string, string[]> = {
+  hair: ['short', 'messy', 'curly', 'long', 'bun', 'buzz', 'hijab', 'none'],
+  beard: ['none', 'stubble', 'full', 'goatee', 'moustache'],
+  glasses: ['none', 'round', 'square'],
+  shirt: ['tee', 'polo', 'hoodie'],
+};
+const AVATAR_COLORS = ['skin', 'hairColor', 'shirtColor', 'bg'];
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const cleanAvatar = (v: unknown): Record<string, string> | null => {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const a = v as Record<string, unknown>;
+  const out: Record<string, string> = {};
+  for (const [k, list] of Object.entries(AVATAR_ENUMS)) {
+    if (typeof a[k] !== 'string' || !list.includes(a[k] as string)) return null;
+    out[k] = a[k] as string;
+  }
+  for (const k of AVATAR_COLORS) {
+    if (typeof a[k] !== 'string' || !HEX.test(a[k] as string)) return null;
+    out[k] = (a[k] as string).toLowerCase();
+  }
+  return out;
+};
 const NAME_MAX = 60;
 const LINK = {
   github: /^https:\/\/github\.com\/[A-Za-z0-9-]{1,39}\/?$/,
   linkedin: /^https:\/\/(www\.)?linkedin\.com\/in\/[\w\-%]{2,100}\/?$/,
   instagram: /^https:\/\/(www\.)?instagram\.com\/[\w.]{1,30}\/?$/,
 };
-const PUBLIC = { id: true, name: true, github: true, linkedin: true, instagram: true, avatarUrl: true, weeks: true, total: true, createdAt: true } as const;
+const PUBLIC = { id: true, name: true, github: true, linkedin: true, instagram: true, avatar: true, weeks: true, total: true, createdAt: true } as const;
 
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
 const site = () => (process.env.FRONTEND_URL || '').split(',')[0].trim().replace(/\/$/, '');
@@ -53,7 +67,7 @@ const cleanWeeks = (v: unknown): number[] | null | false => {
 
 // Discord webhook (plain HTTPS, works on serverless) and email. Either may be
 // missing; a failed notice never fails the visitor's request.
-const notifyNewCard = async (card: { id: string; name: string; github: string | null; avatarUrl: string }) => {
+const notifyNewCard = async (card: { id: string; name: string; github: string | null }) => {
   const admin = `${site()}/admin/cards`;
   const jobs: Promise<unknown>[] = [];
   const hook = process.env.DISCORD_CARDS_WEBHOOK_URL;
@@ -67,7 +81,6 @@ const notifyNewCard = async (card: { id: string; name: string; github: string | 
         embeds: [{
           title: `New card waiting: ${card.name.slice(0, 60)}`,
           description: `${card.github || 'no GitHub'}\nApprove or reject: ${admin}`,
-          thumbnail: { url: card.avatarUrl },
         }],
       }),
       signal: AbortSignal.timeout(5000),
@@ -80,7 +93,6 @@ const notifyNewCard = async (card: { id: string; name: string; github: string | 
       subject: `New developer card waiting: ${card.name.slice(0, 60)}`,
       html: `<p><strong>${escapeHtml(card.name)}</strong> asked to be on the public cards.</p>
         <p>${card.github ? escapeHtml(card.github) : 'No GitHub link'}</p>
-        <p><img src="${escapeHtml(card.avatarUrl)}" width="160" alt="" /></p>
         <p><a href="${escapeHtml(admin)}">Approve or reject on the admin page</a></p>`,
     }));
   }
@@ -102,8 +114,9 @@ export const createCard = async (req: Request, res: Response, next: NextFunction
       res.status(400).json({ success: false, error: `That ${badLink} link does not look right` });
       return;
     }
-    if (typeof avatar !== 'string' || avatar.length > MAX_AVATAR || !AVATAR_RE.test(avatar)) {
-      res.status(400).json({ success: false, error: 'The portrait is missing or too large' });
+    const character = cleanAvatar(avatar);
+    if (!character) {
+      res.status(400).json({ success: false, error: 'The 2D model is missing or not valid' });
       return;
     }
     const weeks = cleanWeeks(rawWeeks);
@@ -113,7 +126,6 @@ export const createCard = async (req: Request, res: Response, next: NextFunction
     }
     const total = weeks && Number.isInteger(rawTotal) && rawTotal >= 0 ? (rawTotal as number) : null;
 
-    const up = await cloudinary.uploader.upload(avatar, { folder: 'portfolio-cards', resource_type: 'image' });
     const token = randomBytes(24).toString('hex');
     const card = await prisma.devCard.create({
       data: {
@@ -121,8 +133,7 @@ export const createCard = async (req: Request, res: Response, next: NextFunction
         github: links.github || null,
         linkedin: links.linkedin || null,
         instagram: links.instagram || null,
-        avatarUrl: up.secure_url,
-        avatarPublicId: up.public_id,
+        avatar: character,
         weeks: weeks ?? undefined,
         total,
         deleteHash: hash(token),
@@ -161,8 +172,7 @@ export const cardStatus = async (req: Request, res: Response, next: NextFunction
 };
 
 const removeCard = async (id: string) => {
-  const card = await prisma.devCard.delete({ where: { id } });
-  await cloudinary.uploader.destroy(card.avatarPublicId).catch((e) => console.error('[Cards] image delete failed:', e?.message));
+  await prisma.devCard.delete({ where: { id } });
 };
 
 export const deleteOwnCard = async (req: Request, res: Response, next: NextFunction): Promise<void> => {

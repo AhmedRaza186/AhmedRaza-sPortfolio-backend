@@ -49,8 +49,7 @@ app.use(
   feedbackRoutes
 );
 app.use('/api/reactions', express.json({ limit: '5kb' }), reactionRoutes);
-// Swap cards carry one small browser-made portrait (base64 webp)
-app.use('/api/cards', express.json({ limit: '600kb' }), cardRoutes);
+app.use('/api/cards', express.json({ limit: '8kb' }), cardRoutes);
 app.use('/api/github', githubRoutes);
 
 // Error Handling Middleware

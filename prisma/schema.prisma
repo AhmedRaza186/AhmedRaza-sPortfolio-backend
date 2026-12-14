@@ -54,17 +54,16 @@ model Reaction {
   @@index([kind, createdAt])
 }
 
-// Developer swap cards. A visitor's card (name, public links, a 2D portrait
-// made in their browser, their GitHub year) waits as "pending" until the owner
-// approves it on /admin/cards. No email or original photo is stored.
+// Developer swap cards. A visitor's card (name, public links, the config of
+// the 2D character they built, their GitHub year) waits as "pending" until the owner
+// approves it on /admin/cards. No email or photo is stored.
 model DevCard {
   id             String   @id @default(uuid())
   name           String
   github         String?
   linkedin       String?
   instagram      String?
-  avatarUrl      String
-  avatarPublicId String
+  avatar         Json     // 2D character config: style ids and #rrggbb colours
   weeks          Json?    // up to 53 weekly contribution counts
   total          Int?
   status         String   @default("pending") // pending | approved

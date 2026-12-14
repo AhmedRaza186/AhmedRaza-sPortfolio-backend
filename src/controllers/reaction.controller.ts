@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
-import { timingSafeEqual } from 'crypto';
 import prisma from '../lib/prisma';
+import { tokenOk } from '../lib/adminToken';
 
 const VALUES: Record<string, string[]> = {
   page: ['up', 'down', 'note'],
@@ -55,14 +55,6 @@ export const submitReaction = async (req: Request, res: Response, next: NextFunc
   } catch (error) {
     next(error);
   }
-};
-
-const tokenOk = (header: string | undefined): boolean => {
-  const expected = process.env.ADMIN_TOKEN;
-  if (!expected || !header?.startsWith('Bearer ')) return false;
-  const a = Buffer.from(header.slice(7));
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
 };
 
 // Counts per page and per project plus the latest written notes, for the admin page.

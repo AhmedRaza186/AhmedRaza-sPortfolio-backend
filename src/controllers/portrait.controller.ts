@@ -51,6 +51,11 @@ const takeQuota = async (): Promise<boolean> => {
   const row = await prisma.aiUsage.upsert({ where: { day }, create: { day, count: 1 }, update: { count: { increment: 1 } } });
   return row.count <= DAILY();
 };
+// Hand today's slot back when Gemini made nothing (it isn't billed then)
+const giveBack = async () => {
+  const day = new Date().toISOString().slice(0, 10);
+  await prisma.aiUsage.updateMany({ where: { day, count: { gt: 0 } }, data: { count: { decrement: 1 } } }).catch(() => {});
+};
 
 export const makePortrait = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
@@ -93,12 +98,18 @@ export const makePortrait = async (req: Request, res: Response, next: NextFuncti
     if (!r) throw new Error('No Gemini model configured');
     if (!r.ok) {
       console.error('[Portrait] Gemini error', r.status, json?.error?.message);
-      res.status(502).json({ success: false, error: 'The drawing service did not answer. Try again in a minute.' });
+      await giveBack();
+      // 429 = the Google project's quota (no billing gives image models a limit of 0)
+      res.status(r.status === 429 ? 503 : 502).json({
+        success: false,
+        error: r.status === 429 ? 'Portraits are paused for now. Try again later.' : 'The drawing service did not answer. Try again in a minute.',
+      });
       return;
     }
     const parts: any[] = json?.candidates?.[0]?.content?.parts || [];
     const img = parts.find((p) => p?.inlineData?.data)?.inlineData;
     if (!img) {
+      await giveBack();
       // Usually a safety block or a photo without a clear face
       res.status(422).json({ success: false, error: "Couldn't draw that one. Try a clear photo of your face." });
       return;

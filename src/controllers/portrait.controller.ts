@@ -17,8 +17,13 @@ cloudinary.config({
 
 const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+=*)$/;
 const MAX_PHOTO = 1_400_000; // base64 chars, ~1 MB
-const MODEL = () => process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image';
-const DAILY = () => Math.max(1, Number(process.env.PORTRAIT_DAILY_LIMIT) || 60);
+// Gemini 3.1 Flash Image ("Nano Banana 2"): Google's named successor to
+// gemini-2.5-flash-image (deprecated), about $0.067 per 1K image (Dec 2026).
+// The pricing page lists it without "-preview", the model guide with it, so
+// both IDs are tried in order; GEMINI_IMAGE_MODEL overrides the first.
+const MODELS = () => [...new Set([process.env.GEMINI_IMAGE_MODEL, 'gemini-3.1-flash-image', 'gemini-3.1-flash-image-preview'].filter(Boolean) as string[])];
+// 25 a day caps the worst case near $1.70/day (~$50/month); the 4/hour per-IP limit is in card.routes.ts
+const DAILY = () => Math.max(1, Number(process.env.PORTRAIT_DAILY_LIMIT) || 25);
 
 const PROMPT = [
   'Redraw the person in this photo as a flat vector illustration portrait.',
@@ -65,16 +70,27 @@ export const makePortrait = async (req: Request, res: Response, next: NextFuncti
       return;
     }
 
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL())}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: PROMPT }, { inlineData: { mimeType: `image/${m[1]}`, data: m[2] } }] }],
-        generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '1:1' } },
-      }),
-      signal: AbortSignal.timeout(55_000),
-    });
-    const json: any = await r.json().catch(() => ({}));
+    let r: globalThis.Response | null = null;
+    let json: any = {};
+    for (const model of MODELS()) {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: PROMPT }, { inlineData: { mimeType: `image/${m[1]}`, data: m[2] } }] }],
+          generationConfig: {
+            responseModalities: ['IMAGE'],
+            // 1K is the cheapest size and plenty for a 640 px card
+            imageConfig: model.startsWith('gemini-3') ? { aspectRatio: '1:1', imageSize: '1K' } : { aspectRatio: '1:1' },
+          },
+        }),
+        signal: AbortSignal.timeout(55_000),
+      });
+      json = await r.json().catch(() => ({}));
+      if (r.status !== 404) break; // unknown model id: try the next one
+      console.error('[Portrait] model not found:', model);
+    }
+    if (!r) throw new Error('No Gemini model configured');
     if (!r.ok) {
       console.error('[Portrait] Gemini error', r.status, json?.error?.message);
       res.status(502).json({ success: false, error: 'The drawing service did not answer. Try again in a minute.' });

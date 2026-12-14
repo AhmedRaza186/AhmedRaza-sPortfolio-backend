@@ -25,11 +25,15 @@ const AVATAR_ENUMS: Record<string, string[]> = {
   shirt: ['tee', 'polo', 'hoodie'],
 };
 const AVATAR_COLORS = ['skin', 'hairColor', 'shirtColor', 'bg'];
+const AVATAR_SHAPE: Record<string, [number, number]> = {
+  faceW: [0.86, 1.14], faceH: [0.9, 1.12], jaw: [0.35, 0.85], eyeGap: [0.86, 1.14],
+  eyeSize: [0.8, 1.25], nose: [0.8, 1.3], mouth: [0.8, 1.25],
+};
 const HEX = /^#[0-9a-fA-F]{6}$/;
-const cleanAvatar = (v: unknown): Record<string, string> | null => {
+const cleanAvatar = (v: unknown): Record<string, string | number> | null => {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   const a = v as Record<string, unknown>;
-  const out: Record<string, string> = {};
+  const out: Record<string, string | number> = {};
   for (const [k, list] of Object.entries(AVATAR_ENUMS)) {
     if (typeof a[k] !== 'string' || !list.includes(a[k] as string)) return null;
     out[k] = a[k] as string;
@@ -37,6 +41,12 @@ const cleanAvatar = (v: unknown): Record<string, string> | null => {
   for (const k of AVATAR_COLORS) {
     if (typeof a[k] !== 'string' || !HEX.test(a[k] as string)) return null;
     out[k] = (a[k] as string).toLowerCase();
+  }
+  for (const [k, [lo, hi]] of Object.entries(AVATAR_SHAPE)) {
+    if (a[k] === undefined) continue; // older configs: the drawing's default
+    const n = a[k];
+    if (typeof n !== 'number' || !Number.isFinite(n) || n < lo || n > hi) return null;
+    out[k] = Math.round(n * 100) / 100;
   }
   return out;
 };

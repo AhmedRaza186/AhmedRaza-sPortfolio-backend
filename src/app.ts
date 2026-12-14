@@ -49,7 +49,8 @@ app.use(
   feedbackRoutes
 );
 app.use('/api/reactions', express.json({ limit: '5kb' }), reactionRoutes);
-app.use('/api/cards', express.json({ limit: '8kb' }), cardRoutes);
+// /api/cards/portrait carries one resized photo (base64)
+app.use('/api/cards', express.json({ limit: '1600kb' }), cardRoutes);
 app.use('/api/github', githubRoutes);
 
 // Error Handling Middleware

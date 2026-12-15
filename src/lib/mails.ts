@@ -1,9 +1,11 @@
-import { bars, button, details, heading, layout, line, para, photo, said, score, small } from './mailLayout';
+import { bars, button, details, heading, layout, line, para, photoStamp, said, signed, small, stamp, stars } from './mailLayout';
+import { escapeHtml } from './escapeHtml';
 
 // Every email the backend sends, as { subject, html, text }
 
 type Card = { name: string; github: string | null; linkedin?: string | null; instagram?: string | null; photoUrl: string | null; total?: number | null; weeks?: unknown };
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
+const first = (n: string) => escapeHtml(([...n.trim()][0] || '?').toUpperCase());
 const bare = (u: string) => u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
 
 // To me: a card is waiting
@@ -15,9 +17,9 @@ export const newCardMail = (card: Card, adminUrl: string) => {
     subject: `New poster waiting: ${oneLine(card.name).slice(0, 60)}`,
     html: layout({
       preview: 'Nobody sees it until you approve it.',
-      from: 'The wall',
+      address: ['To', 'Karachi'],
+      stamp: card.photoUrl ? photoStamp(card.photoUrl, card.name) : stamp(first(card.name), 'the wall'),
       body: heading(`${card.name} wants to be on the wall.`)
-        + (card.photoUrl ? photo(card.photoUrl, card.name) : '')
         + details((links.map(([label, url]) => line(label, bare(url), url)).join('') || line('Links', 'None added'))
           + (weeks.length && year ? bars(weeks, year) : ''))
         + button('Approve or delete', adminUrl),
@@ -41,8 +43,9 @@ export const pickCardMail = (count: number, url: string) => {
     subject: many ? 'Which card should go on the wall?' : 'Your card on the wall',
     html: layout({
       preview: many ? 'Pick the poster you want people to see.' : 'Check its status or remove it.',
-      from: 'Your cards',
-      body: heading(title) + para(lead) + button(label, url) + small(safe),
+      address: ['From', 'Karachi'],
+      stamp: stamp(String(count), count === 1 ? 'card' : 'cards'),
+      body: heading(title) + para(lead) + signed('Ahmed') + button(label, url) + small(safe),
       footer: notYou,
     }),
     text: [title, '', lead, '', `${label}: ${url}`, '', safe, '', notYou].join('\n'),
@@ -56,9 +59,10 @@ export const feedbackMail = ({ rating, text, audioUrl }: { rating: number; text:
     subject: rating ? `New feedback: ${rating} out of 5` : 'New portfolio feedback',
     html: layout({
       preview: text ? oneLine(text).slice(0, 120) : audioUrl ? 'There is a voice note to listen to.' : 'A rating with no comment.',
-      from: 'Feedback',
-      body: (rating ? score(rating) : heading(`${title}.`))
-        + (text ? said(text) : rating ? para('They left no comment.') : '')
+      address: ['To', 'Karachi'],
+      stamp: stamp(rating ? String(rating) : audioUrl ? '&#9835;' : '&ldquo;', rating ? 'out of 5' : 'feedback'),
+      body: (rating ? stars(rating) : heading(`${title}.`))
+        + (text ? said(text) : rating && !audioUrl ? para('They left a rating and no comment.') : '')
         + (audioUrl ? button('Listen to the voice note', audioUrl) : ''),
       footer: 'Sent by your portfolio when a visitor leaves feedback.',
     }),

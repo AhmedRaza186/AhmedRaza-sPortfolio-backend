@@ -1,60 +1,71 @@
 import { escapeHtml as e } from './escapeHtml';
 
 /*
- * The look of every email the site sends: a plain white page, a short
- * heading, the message, and a few thin lines of details. No background pictures, so nothing
- * breaks when a mail app blocks images. Tables and inline styles only, because
- * that is what Gmail and Outlook keep. Every detail line is its own table: the
- * EmailJS template wraps lines in {{#field}} tags, and loose text between table
- * rows would be thrown out of the table.
+ * Every email the site sends is an airmail letter: cream paper, red and blue
+ * edges, a postage stamp, serif type and a handwritten name. No background
+ * pictures, so nothing breaks when a mail app blocks images. Tables and inline
+ * styles only, because that is what Gmail and Outlook keep. Every detail line
+ * is its own table: the EmailJS template wraps lines in {{#field}} tags, and
+ * loose text between table rows would be thrown out of the table.
  */
-const SANS = "font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;";
-const INK = '#141416';
-const MUTED = '#67645e';
-const BLUE = '#3157ff';
+const SERIF = "font-family:Georgia,'Times New Roman',serif;";
+const HAND = "font-family:'Snell Roundhand','Segoe Script','Brush Script MT',Georgia,cursive;";
+const PAPER = '#fbf6ea';
+const INK = '#2d271b';
+const SOFT = '#6b604b';
+const RULE = '#e4dac4';
+const RED = '#c8372d';
+const BLUE = '#234a9b';
 
 const table = (inner: string, attrs = '', style = '') =>
   `<table role="presentation" cellpadding="0" cellspacing="0" border="0" ${attrs} style="border-collapse:separate;${style}">${inner}</table>`;
 
 export const heading = (t: string) =>
-  `<h1 style="margin:0;${SANS}font-size:27px;line-height:33px;font-weight:700;letter-spacing:-0.8px;color:${INK};word-break:break-word;">${e(t)}</h1>`;
+  `<h1 style="margin:32px 0 0;${SERIF}font-size:30px;line-height:38px;font-weight:400;letter-spacing:-0.4px;color:${INK};word-break:break-word;">${e(t)}</h1>`;
 export const para = (t: string) =>
-  `<p style="margin:12px 0 0;${SANS}font-size:15.5px;line-height:24px;color:#3d3b37;">${e(t)}</p>`;
-// Someone else's words, set large
-export const said = (t: string) =>
-  `<p style="margin:16px 0 0;${SANS}font-size:16.5px;line-height:26px;color:${INK};white-space:pre-line;word-break:break-word;">${e(t)}</p>`;
+  `<p style="margin:14px 0 0;${SERIF}font-size:18px;line-height:29px;color:${INK};">${e(t)}</p>`;
+// The sender's own words
+export const said = (t: string, greeting = '') =>
+  `${greeting ? `<p style="margin:32px 0 0;${SERIF}font-size:19px;line-height:30px;color:${INK};">${e(greeting)}</p>` : ''}<p style="margin:${greeting ? 12 : 32}px 0 0;${SERIF}font-size:21px;line-height:34px;color:${INK};white-space:pre-line;word-break:break-word;">${e(t)}</p>`;
+export const signed = (name: string) =>
+  `<p style="margin:24px 0 0;${HAND}font-size:34px;line-height:46px;color:${BLUE};word-break:break-word;">${e(name)}</p>`;
 export const small = (t: string) =>
-  `<p style="margin:22px 0 0;${SANS}font-size:13.5px;line-height:21px;color:${MUTED};">${e(t)}</p>`;
+  `<p style="margin:22px 0 0;${SERIF}font-style:italic;font-size:15px;line-height:23px;color:${SOFT};">${e(t)}</p>`;
 export const button = (label: string, url: string) =>
-  table(`<tr><td align="center" bgcolor="${BLUE}" style="background:${BLUE};border-radius:22px;"><a href="${e(url)}" target="_blank" style="display:block;padding:12px 22px;${SANS}font-size:15px;line-height:20px;font-weight:700;color:#ffffff;text-decoration:none;">${e(label)}</a></td></tr>`, '', 'margin-top:26px;');
+  table(`<tr><td align="center" bgcolor="${RED}" style="background:${RED};"><a href="${e(url)}" target="_blank" style="display:block;padding:15px 30px;${SERIF}font-size:17px;line-height:22px;color:#ffffff;text-decoration:none;">${e(label)}</a></td></tr>`, '', 'margin-top:30px;');
 
-// One line of details
 export const line = (label: string, value: string, url?: string) =>
-  table(`<tr><td valign="top" width="92" style="padding:10px 12px 10px 0;border-top:1px solid #e6e3dc;${SANS}font-size:14px;line-height:20px;color:${MUTED};">${e(label)}</td><td valign="top" style="padding:10px 0;border-top:1px solid #e6e3dc;${SANS}font-size:15px;line-height:20px;color:${INK};word-break:break-word;">${url ? `<a href="${e(url)}" target="_blank" style="color:${BLUE};text-decoration:none;">${e(value)}</a>` : e(value)}</td></tr>`, 'width="100%"');
+  table(`<tr><td valign="top" width="92" style="padding:9px 12px 9px 0;border-bottom:1px solid ${RULE};${SERIF}font-style:italic;font-size:15px;line-height:22px;color:${SOFT};">${e(label)}</td><td valign="top" style="padding:9px 0;border-bottom:1px solid ${RULE};${SERIF}font-size:16px;line-height:22px;color:${INK};word-break:break-word;">${url ? `<a href="${e(url)}" target="_blank" style="color:${BLUE};text-decoration:none;">${e(value)}</a>` : e(value)}</td></tr>`, 'width="100%"');
+export const details = (inside: string) => `<div style="margin:26px 0 0;border-top:1px solid ${RULE};">${inside}</div>`;
 
 // The GitHub year as bars, drawn with table cells
 export const bars = (weeks: number[], caption: string) => {
   const max = Math.max(1, ...weeks);
-  return table(`<tr>${weeks.map((n) => `<td valign="bottom" height="32" style="height:32px;padding-right:2px;font-size:0;line-height:0;"><div style="height:${n ? Math.round(3 + (n / max) * 29) : 2}px;background:${n ? BLUE : '#dedad1'};font-size:0;line-height:0;">&nbsp;</div></td>`).join('')}</tr>`, 'width="100%"', 'margin-top:18px;table-layout:fixed;')
-    + `<p style="margin:8px 0 0;${SANS}font-size:13px;line-height:18px;color:${MUTED};">${e(caption)}</p>`;
+  return table(`<tr>${weeks.map((n) => `<td valign="bottom" height="36" style="height:36px;padding-right:2px;font-size:0;line-height:0;"><div style="height:${n ? Math.round(3 + (n / max) * 33) : 2}px;background:${n ? BLUE : '#d9cdb4'};font-size:0;line-height:0;">&nbsp;</div></td>`).join('')}</tr>`, 'width="100%"', 'margin-top:24px;table-layout:fixed;')
+    + `<p style="margin:8px 0 0;${SERIF}font-style:italic;font-size:15px;line-height:21px;color:${SOFT};">${e(caption)}</p>`;
 };
 
-export const details = (inside: string) => `<div style="margin:24px 0 0;">${inside}</div>`;
-export const photo = (url: string, name: string) =>
-  `<img src="${e(url)}" width="112" height="112" alt="${e(name)}" style="display:block;width:112px;height:112px;border:0;margin:20px 0 0;">`;
+export const stars = (n: number) =>
+  `<p style="margin:30px 0 0;font-family:Arial,sans-serif;font-size:36px;line-height:42px;letter-spacing:4px;color:${RED};">${'★'.repeat(n)}<span style="color:#d9cdb4;">${'★'.repeat(5 - n)}</span></p>`;
 
-export const score = (n: number) =>
-  `<p style="margin:0;${SANS}font-size:56px;line-height:58px;font-weight:700;letter-spacing:-2.5px;color:${INK};">${n}<span style="font-size:22px;letter-spacing:-0.5px;color:#8a867d;">&nbsp;/5</span></p>`
-  + table(`<tr>${[1, 2, 3, 4, 5].map((i) => `<td height="5" bgcolor="${i <= n ? BLUE : '#e4e0d6'}" style="height:5px;background:${i <= n ? BLUE : '#e4e0d6'};font-size:0;line-height:0;">&nbsp;</td>${i < 5 ? '<td width="6" style="font-size:0;">&nbsp;</td>' : ''}`).join('')}</tr>`, 'width="100%"', 'margin-top:14px;table-layout:fixed;');
+// Postage stamp: big letters, or a photo. `big` is HTML the caller controls.
+export const stamp = (big: string, note: string) =>
+  table(`<tr><td align="center" valign="middle" width="84" height="104" bgcolor="${BLUE}" style="width:84px;height:104px;background:${BLUE};border:5px dotted ${PAPER};${SERIF}color:${PAPER};"><span style="font-size:46px;line-height:52px;">${big}</span><br><span style="font-size:12.5px;line-height:17px;font-style:italic;">${e(note)}</span></td></tr>`);
+export const photoStamp = (url: string, name: string) =>
+  table(`<tr><td align="center" width="124" bgcolor="${BLUE}" style="width:124px;background:${BLUE};border:5px dotted ${PAPER};padding:8px;font-size:0;line-height:0;"><img src="${e(url)}" width="124" height="124" alt="${e(name)}" style="display:block;width:124px;height:124px;border:0;"></td></tr>`);
 
-export const layout = ({ preview, from, body, footer }: { preview: string; from: string; body: string; footer: string }) => `<!doctype html>
+const EDGE = [RED, PAPER, BLUE, PAPER];
+const edge = table(`<tr>${Array.from({ length: 27 }, (_, i) => `<td height="12" bgcolor="${EDGE[i % 4]}" style="height:12px;background:${EDGE[i % 4]};font-size:0;line-height:0;">&nbsp;</td>`).join('')}</tr>`, 'width="100%"', 'table-layout:fixed;');
+
+export const layout = ({ preview, address, stamp: mark, body, footer }: { preview: string; address: [string, string]; stamp: string; body: string; footer: string }) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>@media(max-width:600px){.page{padding:20px 20px 32px!important}}</style></head>
-<body style="margin:0;padding:0;background:#ffffff;">
+<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
+<style>:root{color-scheme:light only}@media(max-width:600px){.desk{padding:16px 10px 28px!important}.page{padding:26px 24px 34px!important}}</style></head>
+<body style="margin:0;padding:0;background:#d8cbb3;">
 <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${e(preview)}${'&#8199;&#847;'.repeat(60)}</div>
-${table(`<tr><td align="center">${table(`<tr><td class="page" style="padding:28px 24px 36px;">
-  ${table(`<tr><td style="${SANS}font-size:16px;line-height:20px;font-weight:700;letter-spacing:-0.4px;color:${INK};">Ahmed Raza</td><td align="right" style="${SANS}font-size:14px;line-height:20px;color:${MUTED};">${e(from)}</td></tr>`, 'width="100%"', 'margin-bottom:30px;')}
+${table(`<tr><td class="desk" align="center" style="padding:40px 16px 48px;">${table(`<tr><td>${edge}</td></tr><tr><td class="page" style="padding:34px 40px 42px;">
+  ${table(`<tr><td valign="top" style="${SERIF}font-size:16px;line-height:25px;color:${INK};"><span style="font-style:italic;color:${SOFT};">${e(address[0])}</span><br>Ahmed Raza<br>${e(address[1])}</td><td align="right" valign="top">${mark}</td></tr>`, 'width="100%"')}
   ${body}
-  <p style="margin:34px 0 0;${SANS}font-size:13px;line-height:20px;color:${MUTED};">${e(footer)}</p>
-</td></tr>`, 'width="520"', 'width:100%;max-width:520px;')}</td></tr>`, 'width="100%" bgcolor="#ffffff"', 'background:#ffffff;')}
+</td></tr><tr><td>${edge}</td></tr>`, `width="560" bgcolor="${PAPER}"`, `width:100%;max-width:560px;background:${PAPER};box-shadow:0 20px 44px rgba(80,55,20,.26);`)}
+<p style="margin:22px auto 0;max-width:480px;${SERIF}font-size:13.5px;line-height:21px;color:#5a4f3a;">${e(footer)}</p></td></tr>`, 'width="100%" bgcolor="#d8cbb3"', 'background:#d8cbb3;')}
 </body></html>`;

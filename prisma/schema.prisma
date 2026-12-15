@@ -54,17 +54,14 @@ model Reaction {
   @@index([kind, createdAt])
 }
 
-// Developer swap cards. A visitor's card (name, public links, the 2D portrait
-// Gemini drew from their photo, their GitHub year) waits as "pending" until the owner
-// approves it on /admin/cards. No email or photo is stored.
+// Developer swap cards. A visitor's card (name, public links, GitHub year)
+// waits as "pending" until the owner approves it on /admin/cards. No email is stored.
 model DevCard {
   id             String   @id @default(uuid())
   name           String
   github         String?
   linkedin       String?
   instagram      String?
-  avatarUrl      String   // the AI-drawn portrait on Cloudinary
-  avatarPublicId String
   weeks          Json?    // up to 53 weekly contribution counts
   total          Int?
   status         String   @default("pending") // pending | approved
@@ -72,10 +69,4 @@ model DevCard {
   createdAt      DateTime @default(now())
 
   @@index([status, createdAt])
-}
-
-// AI portraits made per day, so one bad day can't run up the Gemini bill
-model AiUsage {
-  day   String @id // YYYY-MM-DD (UTC)
-  count Int    @default(0)
 }

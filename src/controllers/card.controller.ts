@@ -4,8 +4,6 @@ import nodemailer from 'nodemailer';
 import prisma from '../lib/prisma';
 import { escapeHtml } from '../lib/escapeHtml';
 import { tokenOk } from '../lib/adminToken';
-import { verifyPortrait } from './portrait.controller';
-import { v2 as cloudinary } from 'cloudinary';
 
 /*
  * Developer swap cards. A card is created "pending"; only approved cards are
@@ -25,7 +23,7 @@ const LINK = {
   linkedin: /^https:\/\/(www\.)?linkedin\.com\/in\/[\w\-%]{2,100}\/?$/,
   instagram: /^https:\/\/(www\.)?instagram\.com\/[\w.]{1,30}\/?$/,
 };
-const PUBLIC = { id: true, name: true, github: true, linkedin: true, instagram: true, avatarUrl: true, weeks: true, total: true, createdAt: true } as const;
+const PUBLIC = { id: true, name: true, github: true, linkedin: true, instagram: true, weeks: true, total: true, createdAt: true } as const;
 
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
 const site = () => (process.env.FRONTEND_URL || '').split(',')[0].trim().replace(/\/$/, '');
@@ -46,7 +44,7 @@ const cleanWeeks = (v: unknown): number[] | null | false => {
 
 // Discord webhook (plain HTTPS, works on serverless) and email. Either may be
 // missing; a failed notice never fails the visitor's request.
-const notifyNewCard = async (card: { id: string; name: string; github: string | null; avatarUrl: string }) => {
+const notifyNewCard = async (card: { id: string; name: string; github: string | null }) => {
   const admin = `${site()}/admin/cards`;
   const jobs: Promise<unknown>[] = [];
   const hook = process.env.DISCORD_CARDS_WEBHOOK_URL;
@@ -60,7 +58,6 @@ const notifyNewCard = async (card: { id: string; name: string; github: string | 
         embeds: [{
           title: `New card waiting: ${card.name.slice(0, 60)}`,
           description: `${card.github || 'no GitHub'}\nApprove or reject: ${admin}`,
-          thumbnail: { url: card.avatarUrl },
         }],
       }),
       signal: AbortSignal.timeout(5000),
@@ -73,7 +70,6 @@ const notifyNewCard = async (card: { id: string; name: string; github: string | 
       subject: `New developer card waiting: ${card.name.slice(0, 60)}`,
       html: `<p><strong>${escapeHtml(card.name)}</strong> asked to be on the public cards.</p>
         <p>${card.github ? escapeHtml(card.github) : 'No GitHub link'}</p>
-        <p><img src="${escapeHtml(card.avatarUrl)}" width="160" alt="" /></p>
         <p><a href="${escapeHtml(admin)}">Approve or reject on the admin page</a></p>`,
     }));
   }
@@ -83,7 +79,7 @@ const notifyNewCard = async (card: { id: string; name: string; github: string | 
 
 export const createCard = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const { name: rawName, github, linkedin, instagram, portrait, weeks: rawWeeks, total: rawTotal } = req.body ?? {};
+    const { name: rawName, github, linkedin, instagram, weeks: rawWeeks, total: rawTotal } = req.body ?? {};
     const name = typeof rawName === 'string' ? rawName.trim().replace(/\s+/g, ' ') : '';
     if (!name || name.length > NAME_MAX) {
       res.status(400).json({ success: false, error: 'Add your name (60 characters at most)' });
@@ -93,11 +89,6 @@ export const createCard = async (req: Request, res: Response, next: NextFunction
     const badLink = (Object.keys(links) as (keyof typeof links)[]).find((k) => links[k] === false);
     if (badLink) {
       res.status(400).json({ success: false, error: `That ${badLink} link does not look right` });
-      return;
-    }
-    const pic = verifyPortrait(portrait);
-    if (!pic) {
-      res.status(400).json({ success: false, error: 'Make your 2D model first' });
       return;
     }
     const weeks = cleanWeeks(rawWeeks);
@@ -114,8 +105,6 @@ export const createCard = async (req: Request, res: Response, next: NextFunction
         github: links.github || null,
         linkedin: links.linkedin || null,
         instagram: links.instagram || null,
-        avatarUrl: pic.url,
-        avatarPublicId: pic.id,
         weeks: weeks ?? undefined,
         total,
         deleteHash: hash(token),
@@ -153,11 +142,6 @@ export const cardStatus = async (req: Request, res: Response, next: NextFunction
   }
 };
 
-const removeCard = async (id: string) => {
-  const card = await prisma.devCard.delete({ where: { id } });
-  await cloudinary.uploader.destroy(card.avatarPublicId).catch((e) => console.error('[Cards] image delete failed:', e?.message));
-};
-
 export const deleteOwnCard = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const id = String(req.params.id);
@@ -167,7 +151,7 @@ export const deleteOwnCard = async (req: Request, res: Response, next: NextFunct
       res.status(404).json({ success: false, error: 'No such card' });
       return;
     }
-    await removeCard(id);
+    await prisma.devCard.delete({ where: { id } });
     res.json({ success: true });
   } catch (error) {
     next(error);
@@ -214,7 +198,7 @@ export const adminSetStatus = async (req: Request, res: Response, next: NextFunc
 export const adminDeleteCard = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     if (!adminGate(req, res)) return;
-    await removeCard(String(req.params.id));
+    await prisma.devCard.delete({ where: { id: String(req.params.id) } });
     res.json({ success: true });
   } catch (error) {
     next(error);

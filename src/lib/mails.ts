@@ -1,4 +1,4 @@
-import { bars, button, card as blackCard, heading, layout, line, para, said, score, slots, small } from './mailLayout';
+import { bars, button, details, heading, layout, line, para, photo, said, score, small } from './mailLayout';
 
 // Every email the backend sends, as { subject, html, text }
 
@@ -17,12 +17,9 @@ export const newCardMail = (card: Card, adminUrl: string) => {
       preview: 'Nobody sees it until you approve it.',
       from: 'The wall',
       body: heading(`${card.name} wants to be on the wall.`)
-        + blackCard({
-          name: card.name,
-          photoUrl: card.photoUrl,
-          inside: (links.map(([label, url]) => line(label, bare(url), url)).join('') || line('Links', 'None added'))
-            + (weeks.length && year ? bars(weeks, year) : ''),
-        })
+        + (card.photoUrl ? photo(card.photoUrl, card.name) : '')
+        + details((links.map(([label, url]) => line(label, bare(url), url)).join('') || line('Links', 'None added'))
+          + (weeks.length && year ? bars(weeks, year) : ''))
         + button('Approve or delete', adminUrl),
       footer: 'Sent by your portfolio when a developer asks to be on the wall.',
     }),
@@ -45,7 +42,7 @@ export const pickCardMail = (count: number, url: string) => {
     html: layout({
       preview: many ? 'Pick the poster you want people to see.' : 'Check its status or remove it.',
       from: 'Your cards',
-      body: heading(title) + para(lead) + (many ? slots(Math.min(3, count)) : '') + button(label, url) + small(safe),
+      body: heading(title) + para(lead) + button(label, url) + small(safe),
       footer: notYou,
     }),
     text: [title, '', lead, '', `${label}: ${url}`, '', safe, '', notYou].join('\n'),

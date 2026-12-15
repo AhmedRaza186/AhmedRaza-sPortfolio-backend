@@ -1,77 +1,69 @@
-import { escapeHtml } from './escapeHtml';
+import { escapeHtml as e } from './escapeHtml';
 
 /*
- * The look of every email the site sends: cream paper, ink type, one blue, and
- * a strip of the brick wall. Tables and inline styles only, because that is
- * what Gmail and Outlook keep. The brick picture is hosted on the live site;
- * a mail app that blocks images shows a plain brick colour instead.
+ * The look of every email the site sends: a plain white page, one big line of
+ * type, and the black card from the site. No background pictures, so nothing
+ * breaks when a mail app blocks images. Tables and inline styles only, because
+ * that is what Gmail and Outlook keep. Every card line is its own table: the
+ * EmailJS template wraps lines in {{#field}} tags, and loose text between table
+ * rows would be thrown out of the table.
  */
-const ASSETS = 'https://www.devahmedraza.com/assets/email';
-const FONT = "font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;";
+const SANS = "font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;";
 const MONO = "font-family:'SFMono-Regular',Consolas,'Courier New',monospace;";
 const INK = '#141416';
+const CREAM = '#f3f0e9';
 const MUTED = '#67645e';
 const BLUE = '#3157ff';
-const PINS = ['#e23b2e', '#3157ff', '#f0b323'];
 
 const table = (inner: string, attrs = '', style = '') =>
   `<table role="presentation" cellpadding="0" cellspacing="0" border="0" ${attrs} style="border-collapse:separate;${style}">${inner}</table>`;
 
 export const heading = (t: string) =>
-  `<h1 style="margin:0;${FONT}font-size:34px;line-height:38px;font-weight:700;letter-spacing:-1.2px;color:${INK};word-break:break-word;">${escapeHtml(t)}</h1>`;
-
+  `<h1 class="h1" style="margin:0;${SANS}font-size:46px;line-height:48px;font-weight:700;letter-spacing:-2px;color:${INK};word-break:break-word;">${e(t)}</h1>`;
 export const para = (t: string) =>
-  `<p style="margin:16px 0 0;${FONT}font-size:16px;line-height:25px;color:${INK};">${escapeHtml(t)}</p>`;
-
+  `<p style="margin:20px 0 0;${SANS}font-size:17px;line-height:27px;color:#3d3b37;">${e(t)}</p>`;
+// Someone else's words, set large
+export const said = (t: string) =>
+  `<p class="said" style="margin:28px 0 0;${SANS}font-size:21px;line-height:33px;color:${INK};white-space:pre-line;word-break:break-word;">${e(t)}</p>`;
 export const small = (t: string) =>
-  `<p style="margin:20px 0 0;${FONT}font-size:13px;line-height:20px;color:${MUTED};">${escapeHtml(t)}</p>`;
-
+  `<p style="margin:22px 0 0;${SANS}font-size:13.5px;line-height:21px;color:${MUTED};">${e(t)}</p>`;
 export const button = (label: string, url: string) =>
-  table(`<tr><td bgcolor="${BLUE}" style="background:${BLUE};"><a href="${escapeHtml(url)}" target="_blank" style="display:inline-block;padding:16px 28px;${FONT}font-size:16px;line-height:20px;font-weight:700;color:#ffffff;text-decoration:none;">${escapeHtml(label)}</a></td></tr>`, '', 'margin-top:28px;');
+  table(`<tr><td align="center" bgcolor="${BLUE}" style="background:${BLUE};border-radius:30px;"><a href="${e(url)}" target="_blank" style="display:block;padding:18px 34px;${SANS}font-size:17px;line-height:22px;font-weight:700;color:#ffffff;text-decoration:none;">${e(label)}</a></td></tr>`, '', 'margin-top:32px;');
 
-// Label and value lines. `url` turns the value into a link.
-export const rows = (list: { label: string; value: string; url?: string }[]) =>
-  table(list.map((r) => `<tr>
-    <td valign="top" width="104" style="padding:11px 12px 11px 0;border-top:1px solid #dcd7cb;${MONO}font-size:12px;line-height:20px;color:${MUTED};">${escapeHtml(r.label)}</td>
-    <td valign="top" style="padding:11px 0;border-top:1px solid #dcd7cb;${FONT}font-size:15px;line-height:20px;color:${INK};word-break:break-word;">${r.url ? `<a href="${escapeHtml(r.url)}" target="_blank" style="color:${BLUE};text-decoration:underline;">${escapeHtml(r.value)}</a>` : escapeHtml(r.value)}</td>
-  </tr>`).join(''), 'width="100%"', 'margin-top:24px;');
+// One line of the black card
+export const line = (label: string, value: string, url?: string) =>
+  table(`<tr><td valign="top" width="92" style="padding:7px 12px 7px 0;${MONO}font-size:12.5px;line-height:21px;color:#9d998f;">${e(label)}</td><td valign="top" style="padding:7px 0;${SANS}font-size:16px;line-height:21px;color:${CREAM};word-break:break-word;">${url ? `<a href="${e(url)}" target="_blank" style="color:${CREAM};text-decoration:underline;">${e(value)}</a>` : e(value)}</td></tr>`, 'width="100%"');
 
-export const quote = (t: string) =>
-  table(`<tr><td bgcolor="#ffffff" style="background:#ffffff;padding:20px 22px;${FONT}font-size:17px;line-height:27px;color:${INK};word-break:break-word;white-space:pre-line;">${escapeHtml(t)}</td></tr>`, 'width="100%"', 'margin-top:24px;');
-
-// A paper poster with a pin. `face` is a photo or a block of big letters.
-const poster = (face: string, caption: string, width: number, pin: string) =>
-  table(`<tr><td align="center" style="padding:8px 12px 6px;font-size:0;line-height:0;"><div style="width:14px;height:14px;border-radius:7px;background:${pin};margin:0 auto;">&nbsp;</div></td></tr>
-    <tr><td style="padding:0 12px;font-size:0;line-height:0;">${face}</td></tr>
-    <tr><td style="padding:12px 12px 16px;${FONT}font-size:${width > 180 ? 22 : 15}px;line-height:${width > 180 ? 25 : 19}px;font-weight:700;letter-spacing:-0.5px;color:#171614;word-break:break-word;">${escapeHtml(caption)}</td></tr>`,
-  `width="${width}" bgcolor="#f7f4ec"`, `width:${width}px;background:#f7f4ec;box-shadow:0 10px 22px rgba(0,0,0,.4);`);
-
-const letters = (t: string, size: number) =>
-  table(`<tr><td align="center" valign="middle" width="${size}" height="${size}" bgcolor="#171614" style="width:${size}px;height:${size}px;background:#171614;${FONT}font-size:${Math.round(size * 0.42)}px;line-height:${Math.round(size * 0.46)}px;font-weight:700;letter-spacing:-2px;color:#f4efe3;">${escapeHtml(t)}</td></tr>`);
-
-const initials = (n: string) => n.split(/\s+/).map((w) => [...w][0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
-
-export const cardPoster = (name: string, photoUrl?: string | null, big = initials(name)) =>
-  poster(photoUrl
-    ? `<img src="${escapeHtml(photoUrl)}" width="216" height="216" alt="${escapeHtml(name)}" style="display:block;width:216px;height:216px;border:0;object-fit:cover;">`
-    : letters(big, 216), name, 240, PINS[0]);
-
-// n small numbered posters side by side; three must still fit a 360 px phone
-export const numberedPosters = (n: number) => {
-  const w = n > 2 ? 92 : 132;
-  return table(`<tr>${Array.from({ length: n }, (_, i) => `<td style="padding:0 ${n > 2 ? 4 : 8}px;">${poster(letters(String(i + 1), w - 24), `Card ${i + 1}`, w, PINS[i % 3])}</td>`).join('')}</tr>`);
+// The GitHub year as bars, drawn with table cells
+export const bars = (weeks: number[], caption: string) => {
+  const max = Math.max(1, ...weeks);
+  return table(`<tr>${weeks.map((n) => `<td valign="bottom" height="46" style="height:46px;padding-right:2px;font-size:0;line-height:0;"><div style="height:${n ? Math.round(4 + (n / max) * 42) : 2}px;background:${n ? '#a9b9ff' : '#3a3a3f'};font-size:0;line-height:0;">&nbsp;</div></td>`).join('')}</tr>`, 'width="100%"', 'margin-top:26px;table-layout:fixed;')
+    + `<p style="margin:10px 0 0;${MONO}font-size:12px;line-height:18px;color:#9d998f;">${e(caption)}</p>`;
 };
 
-export const layout = ({ preview, wall, body, footer }: { preview: string; wall: string; body: string; footer: string }) => `<!doctype html>
+export const card = ({ name, photoUrl, inside }: { name: string; photoUrl?: string | null; inside: string }) =>
+  table(`<tr><td class="card" bgcolor="${INK}" style="background:${INK};padding:32px;">
+    ${photoUrl ? `<img class="photo" src="${e(photoUrl)}" width="168" height="168" alt="${e(name)}" style="display:block;width:168px;height:168px;border:0;margin:0 0 24px;">` : ''}
+    <p class="name" style="margin:0 0 18px;${SANS}font-size:34px;line-height:37px;font-weight:700;letter-spacing:-1.3px;color:${CREAM};word-break:break-word;">${e(name)}</p>
+    ${inside}
+  </td></tr>`, 'width="100%"', 'margin-top:36px;');
+
+// n cards in a row, only the first one public
+export const slots = (n: number) =>
+  table(`<tr>${Array.from({ length: n }, (_, i) => `${i ? '<td width="12" style="font-size:0;">&nbsp;</td>' : ''}<td valign="bottom" height="150" ${i ? '' : `bgcolor="${INK}"`} style="height:150px;padding:16px;${i ? 'border:2px dashed #bdb8ac;' : `background:${INK};border:2px solid ${INK};`}${SANS}font-size:15px;line-height:19px;font-weight:700;color:${i ? MUTED : CREAM};">${i ? 'Only you<br>see this' : 'On<br>the wall'}</td>`).join('')}</tr>`, 'width="100%"', 'margin-top:36px;table-layout:fixed;');
+
+export const score = (n: number) =>
+  `<p style="margin:0;${SANS}font-size:132px;line-height:120px;font-weight:700;letter-spacing:-8px;color:${INK};">${n}<span style="font-size:46px;letter-spacing:-2px;color:#a39f95;">&nbsp;/5</span></p>`
+  + table(`<tr>${[1, 2, 3, 4, 5].map((i) => `<td height="10" bgcolor="${i <= n ? BLUE : '#e4e0d6'}" style="height:10px;background:${i <= n ? BLUE : '#e4e0d6'};font-size:0;line-height:0;">&nbsp;</td>${i < 5 ? '<td width="6" style="font-size:0;">&nbsp;</td>' : ''}`).join('')}</tr>`, 'width="100%"', 'margin-top:26px;table-layout:fixed;');
+
+export const layout = ({ preview, from, body, footer }: { preview: string; from: string; body: string; footer: string }) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
-<style>:root{color-scheme:light only}@media(max-width:600px){.pad{padding-left:24px!important;padding-right:24px!important}}</style></head>
-<body style="margin:0;padding:0;background:#e4dfd4;">
-<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${escapeHtml(preview)}${'&#8199;&#847;'.repeat(60)}</div>
-${table(`<tr><td align="center" style="padding:28px 12px;">
-  ${table(`<tr><td class="pad" bgcolor="${INK}" style="background:${INK};padding:18px 40px;${FONT}font-size:16px;line-height:20px;font-weight:700;letter-spacing:-0.3px;color:#f3f0e9;">Ahmed Raza</td></tr>
-  <tr><td align="center" bgcolor="#6b4034" background="${ASSETS}/brick.jpg" style="background:#6b4034 url('${ASSETS}/brick.jpg') center top;background-size:512px 288px;padding:36px 12px 40px;">${wall}</td></tr>
-  <tr><td class="pad" bgcolor="#f3f0e9" style="background:#f3f0e9;padding:40px 40px 44px;">${body}</td></tr>
-  <tr><td class="pad" style="padding:20px 40px 0;${FONT}font-size:12.5px;line-height:19px;color:#5d5a54;">${escapeHtml(footer)}</td></tr>`, 'width="600"', 'width:100%;max-width:600px;')}
-</td></tr>`, 'width="100%" bgcolor="#e4dfd4"', 'background:#e4dfd4;')}
+<style>@media(max-width:600px){.page{padding:24px 20px 40px!important}.h1{font-size:36px!important;line-height:39px!important;letter-spacing:-1.4px!important}.said{font-size:19px!important;line-height:30px!important}.card{padding:24px!important}.name{font-size:29px!important;line-height:32px!important}}</style></head>
+<body style="margin:0;padding:0;background:#ffffff;">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${e(preview)}${'&#8199;&#847;'.repeat(60)}</div>
+${table(`<tr><td align="center">${table(`<tr><td class="page" style="padding:36px 24px 56px;">
+  ${table(`<tr><td style="${SANS}font-size:16px;line-height:20px;font-weight:700;letter-spacing:-0.4px;color:${INK};">Ahmed Raza</td><td align="right" style="${SANS}font-size:14px;line-height:20px;color:${MUTED};">${e(from)}</td></tr>`, 'width="100%"', 'margin-bottom:52px;')}
+  ${body}
+  <p style="margin:56px 0 0;${SANS}font-size:13px;line-height:20px;color:${MUTED};">${e(footer)}</p>
+</td></tr>`, 'width="600"', 'width:100%;max-width:600px;')}</td></tr>`, 'width="100%" bgcolor="#ffffff"', 'background:#ffffff;')}
 </body></html>`;

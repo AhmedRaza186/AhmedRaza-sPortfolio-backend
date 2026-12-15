@@ -55,7 +55,7 @@ model Reaction {
 }
 
 // Developer swap cards. A visitor's card (name, photo, public links, GitHub year)
-// waits as "pending" until the owner approves it on /admin/cards. No email is stored.
+// waits as "pending" until the owner approves it on /admin/cards. The email is only kept as a keyed hash.
 model DevCard {
   id             String   @id @default(uuid())
   name           String
@@ -66,9 +66,12 @@ model DevCard {
   photoPublicId  String?
   weeks          Json?    // up to 53 weekly contribution counts
   total          Int?
-  status         String   @default("pending") // pending | approved
+  status         String   @default("pending") // pending | approved | held (another card from the same email)
+  vetted         Boolean  @default(false) // approved by the admin before
+  emailHash      String?  // keyed hash, groups one person's cards
   deleteHash     String   // sha256 of the owner's remove token
   createdAt      DateTime @default(now())
 
   @@index([status, createdAt])
+  @@index([emailHash])
 }

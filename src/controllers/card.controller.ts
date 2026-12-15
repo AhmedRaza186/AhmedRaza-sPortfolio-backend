@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { createHash, randomBytes } from 'crypto';
 import nodemailer from 'nodemailer';
+import { v2 as cloudinary } from 'cloudinary';
 import prisma from '../lib/prisma';
 import { escapeHtml } from '../lib/escapeHtml';
 import { tokenOk } from '../lib/adminToken';
@@ -10,6 +11,12 @@ import { tokenOk } from '../lib/adminToken';
  * public. The visitor keeps a random remove token (we store its hash), so they
  * can take their card down without an account.
  */
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
   port: Number(process.env.SMTP_PORT) || 587,
@@ -18,12 +25,15 @@ const transporter = nodemailer.createTransport({
 });
 
 const NAME_MAX = 60;
+// The form sends a square JPEG of 720 px at most, usually 60-150 KB
+const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+const PHOTO_MAX = 900_000; // base64 characters
 const LINK = {
   github: /^https:\/\/github\.com\/[A-Za-z0-9-]{1,39}\/?$/,
   linkedin: /^https:\/\/(www\.)?linkedin\.com\/in\/[\w\-%]{2,100}\/?$/,
   instagram: /^https:\/\/(www\.)?instagram\.com\/[\w.]{1,30}\/?$/,
 };
-const PUBLIC = { id: true, name: true, github: true, linkedin: true, instagram: true, weeks: true, total: true, createdAt: true } as const;
+const PUBLIC = { id: true, name: true, github: true, linkedin: true, instagram: true, photoUrl: true, weeks: true, total: true, createdAt: true } as const;
 
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
 const site = () => (process.env.FRONTEND_URL || '').split(',')[0].trim().replace(/\/$/, '');
@@ -44,7 +54,7 @@ const cleanWeeks = (v: unknown): number[] | null | false => {
 
 // Discord webhook (plain HTTPS, works on serverless) and email. Either may be
 // missing; a failed notice never fails the visitor's request.
-const notifyNewCard = async (card: { id: string; name: string; github: string | null }) => {
+const notifyNewCard = async (card: { id: string; name: string; github: string | null; photoUrl: string | null }) => {
   const admin = `${site()}/admin/cards`;
   const jobs: Promise<unknown>[] = [];
   const hook = process.env.DISCORD_CARDS_WEBHOOK_URL;
@@ -57,6 +67,7 @@ const notifyNewCard = async (card: { id: string; name: string; github: string | 
         allowed_mentions: { parse: [] },
         embeds: [{
           title: `New card waiting: ${card.name.slice(0, 60)}`,
+          ...(card.photoUrl ? { thumbnail: { url: card.photoUrl } } : {}),
           description: `${card.github || 'no GitHub'}\nApprove or reject: ${admin}`,
         }],
       }),
@@ -70,6 +81,7 @@ const notifyNewCard = async (card: { id: string; name: string; github: string | 
       subject: `New developer card waiting: ${card.name.slice(0, 60)}`,
       html: `<p><strong>${escapeHtml(card.name)}</strong> asked to be on the public cards.</p>
         <p>${card.github ? escapeHtml(card.github) : 'No GitHub link'}</p>
+        ${card.photoUrl ? `<p><img src="${escapeHtml(card.photoUrl)}" width="200" alt="" /></p>` : ''}
         <p><a href="${escapeHtml(admin)}">Approve or reject on the admin page</a></p>`,
     }));
   }
@@ -77,9 +89,17 @@ const notifyNewCard = async (card: { id: string; name: string; github: string | 
   results.forEach((r) => r.status === 'rejected' && console.error('[Cards] notify failed:', r.reason?.message || r.reason));
 };
 
+const dropPhoto = (id: string) =>
+  cloudinary.uploader.destroy(id, { invalidate: true }).catch((e) => console.error('[Cards] photo delete failed:', id, e?.message || e));
+
+const removeCard = async (id: string) => {
+  const card = await prisma.devCard.delete({ where: { id } });
+  if (card.photoPublicId) await dropPhoto(card.photoPublicId);
+};
+
 export const createCard = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const { name: rawName, github, linkedin, instagram, weeks: rawWeeks, total: rawTotal } = req.body ?? {};
+    const { name: rawName, github, linkedin, instagram, photo, weeks: rawWeeks, total: rawTotal } = req.body ?? {};
     const name = typeof rawName === 'string' ? rawName.trim().replace(/\s+/g, ' ') : '';
     if (!name || name.length > NAME_MAX) {
       res.status(400).json({ success: false, error: 'Add your name (60 characters at most)' });
@@ -98,9 +118,25 @@ export const createCard = async (req: Request, res: Response, next: NextFunction
     }
     const total = weeks && Number.isInteger(rawTotal) && rawTotal >= 0 ? (rawTotal as number) : null;
 
+    if (photo != null && photo !== '' && (typeof photo !== 'string' || photo.length > PHOTO_MAX || !PHOTO_RE.test(photo))) {
+      res.status(400).json({ success: false, error: 'That photo did not work, try another one' });
+      return;
+    }
+    // Re-encoded by Cloudinary, so only a real image gets stored
+    const pic = photo
+      ? await cloudinary.uploader.upload(photo, {
+          folder: 'portfolio-cards',
+          resource_type: 'image',
+          format: 'jpg',
+          transformation: [{ width: 640, height: 640, crop: 'fill' }],
+        })
+      : null;
+
     const token = randomBytes(24).toString('hex');
     const card = await prisma.devCard.create({
       data: {
+        photoUrl: pic?.secure_url ?? null,
+        photoPublicId: pic?.public_id ?? null,
         name,
         github: links.github || null,
         linkedin: links.linkedin || null,
@@ -109,6 +145,9 @@ export const createCard = async (req: Request, res: Response, next: NextFunction
         total,
         deleteHash: hash(token),
       },
+    }).catch(async (e) => {
+      if (pic) await dropPhoto(pic.public_id);
+      throw e;
     });
     await notifyNewCard(card);
     res.status(201).json({ success: true, id: card.id, token, status: card.status });
@@ -151,7 +190,7 @@ export const deleteOwnCard = async (req: Request, res: Response, next: NextFunct
       res.status(404).json({ success: false, error: 'No such card' });
       return;
     }
-    await prisma.devCard.delete({ where: { id } });
+    await removeCard(id);
     res.json({ success: true });
   } catch (error) {
     next(error);
@@ -198,7 +237,7 @@ export const adminSetStatus = async (req: Request, res: Response, next: NextFunc
 export const adminDeleteCard = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     if (!adminGate(req, res)) return;
-    await prisma.devCard.delete({ where: { id: String(req.params.id) } });
+    await removeCard(String(req.params.id));
     res.json({ success: true });
   } catch (error) {
     next(error);

@@ -54,7 +54,7 @@ model Reaction {
   @@index([kind, createdAt])
 }
 
-// Developer swap cards. A visitor's card (name, public links, GitHub year)
+// Developer swap cards. A visitor's card (name, photo, public links, GitHub year)
 // waits as "pending" until the owner approves it on /admin/cards. No email is stored.
 model DevCard {
   id             String   @id @default(uuid())
@@ -62,6 +62,8 @@ model DevCard {
   github         String?
   linkedin       String?
   instagram      String?
+  photoUrl       String?  // square photo on Cloudinary, deleted with the card
+  photoPublicId  String?
   weeks          Json?    // up to 53 weekly contribution counts
   total          Int?
   status         String   @default("pending") // pending | approved

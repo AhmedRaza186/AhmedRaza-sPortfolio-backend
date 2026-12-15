@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { v2 as cloudinary } from 'cloudinary';
 import nodemailer from 'nodemailer';
-import { escapeHtml } from '../lib/escapeHtml';
+import { feedbackMail } from '../lib/mails';
 
 const MAX_TEXT_LENGTH = 2000;
 const MAX_AUDIO_BASE64_LENGTH = 7 * 1024 * 1024; // ~5MB of audio once decoded
@@ -89,33 +89,7 @@ export const submitFeedback = async (req: Request, res: Response, next: NextFunc
     const mailOptions = {
       from: `"Portfolio Feedback" <${process.env.SMTP_USER}>`,
       to: process.env.NOTIFICATION_EMAIL || process.env.SMTP_USER,
-      subject: `New ${rating || 0}-Star Portfolio Feedback!`,
-      html: `
-        <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eaeaea; border-radius: 10px;">
-          <h2 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px;">New Portfolio Review</h2>
-          
-          <p style="font-size: 16px;">
-            <strong>⭐ Rating:</strong> 
-            <span style="color: #f39c12; font-weight: bold; font-size: 18px;">${rating ? `${rating} / 5 Stars` : 'No Rating'}</span>
-          </p>
-          
-          <div style="background-color: #f9f9f9; padding: 15px; border-left: 4px solid #3498db; margin: 20px 0;">
-            <p style="margin: 0;"><strong>💬 Comment:</strong></p>
-            <p style="margin: 10px 0 0 0; font-style: italic;">${text ? escapeHtml(text).replace(/\n/g, '<br />') : 'No text comment provided.'}</p>
-          </div>
-
-          ${audioUrl ? `
-            <div style="margin-top: 30px; text-align: center;">
-              <p style="font-size: 16px;">
-                🔊 <strong><a href="${escapeHtml(audioUrl)}" style="background-color: #2ecc71; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">Click here to listen to the Voice Note</a></strong>
-              </p>
-            </div>
-          ` : ''}
-          
-          <hr style="border: none; border-top: 1px solid #eaeaea; margin-top: 40px;" />
-          <p style="font-size: 12px; color: #888; text-align: center;">This is an automated message from your Portfolio Review System.</p>
-        </div>
-      `,
+      ...feedbackMail({ rating, text, audioUrl }),
     };
 
     console.log(`[Feedback API] Sending email notification...`);

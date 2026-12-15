@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'crypto';
 import nodemailer from 'nodemailer';
 import { v2 as cloudinary } from 'cloudinary';
 import prisma from '../lib/prisma';
-import { escapeHtml } from '../lib/escapeHtml';
+import { newCardMail, pickCardMail } from '../lib/mails';
 import { tokenOk } from '../lib/adminToken';
 import { cleanEmail, emailHash, readManage, signManage } from '../lib/cardIdentity';
 
@@ -61,7 +61,7 @@ const cleanWeeks = (v: unknown): number[] | null | false => {
 
 // Discord webhook (plain HTTPS, works on serverless) and email. Either may be
 // missing; a failed notice never fails the visitor's request.
-const notifyNewCard = async (card: { id: string; name: string; github: string | null; photoUrl: string | null }) => {
+const notifyNewCard = async (card: Parameters<typeof newCardMail>[0]) => {
   const admin = `${site()}/admin/cards`;
   const jobs: Promise<unknown>[] = [];
   const hook = process.env.DISCORD_CARDS_WEBHOOK_URL;
@@ -85,11 +85,7 @@ const notifyNewCard = async (card: { id: string; name: string; github: string | 
     jobs.push(transporter.sendMail({
       from: `"Portfolio Cards" <${process.env.SMTP_USER}>`,
       to: process.env.NOTIFICATION_EMAIL || process.env.SMTP_USER,
-      subject: `New developer card waiting: ${card.name.slice(0, 60)}`,
-      html: `<p><strong>${escapeHtml(card.name)}</strong> asked to be on the public cards.</p>
-        <p>${card.github ? escapeHtml(card.github) : 'No GitHub link'}</p>
-        ${card.photoUrl ? `<p><img src="${escapeHtml(card.photoUrl)}" width="200" alt="" /></p>` : ''}
-        <p><a href="${escapeHtml(admin)}">Approve or reject on the admin page</a></p>`,
+      ...newCardMail(card, admin),
     }));
   }
   const results = await Promise.allSettled(jobs);
@@ -119,11 +115,7 @@ const mailManageLink = async (email: string, h: string): Promise<boolean> => {
     await transporter.sendMail({
       from: `"Ahmed Raza" <${process.env.SMTP_USER}>`,
       to: email,
-      subject: 'Which card should go on the wall?',
-      text: `You made another card on Ahmed Raza's portfolio with this email. Only one can be public at a time.\n\nPick which one, or remove any of them:\n${url}\n\nThe link works for 24 hours. Anyone who has it can change your cards, so don't forward it. If you didn't make a card, you can ignore this email.`,
-      html: `<p>You made another card on Ahmed Raza's portfolio with this email. Only one can be public at a time.</p>
-        <p><a href="${escapeHtml(url)}">Pick which one, or remove any of them</a></p>
-        <p>The link works for 24 hours. Anyone who has it can change your cards, so don't forward it. If you didn't make a card, you can ignore this email.</p>`,
+      ...pickCardMail(await prisma.devCard.count({ where: { emailHash: h } }), url),
     });
     return true;
   } catch (e) {

@@ -68,7 +68,7 @@ export const initializeDiscordBot = () => {
         });
 
         // 3. Reply to confirm
-        await message.reply(`✅ **Successfully Learned New Fact!**\n\n**Raw Input:** ${rawText}\n**Cleaned Fact added to AI Context:** ${extractedFact}`);
+        await message.reply({ allowedMentions: { parse: [] }, content: `✅ **Successfully Learned New Fact!**\n\n**Raw Input:** ${rawText}\n**Cleaned Fact added to AI Context:** ${extractedFact}` });
         console.log(`[Discord API] ✅ Learned new fact: ${extractedFact}`);
       } catch (error) {
         console.error('[Discord API] ❌ Error processing learning command:', error);
@@ -96,7 +96,8 @@ export const notifyAIInteraction = async (userPrompt: string, aiResponse: string
       const truncatedResponse = aiResponse.length > 1000 ? aiResponse.substring(0, 1000) + '...' : aiResponse;
       
       const msg = `**👤 User:** ${truncatedPrompt}\n\n**🤖 AI:** ${truncatedResponse}\n\n*Reply with \`!learn <fact>\` to teach me something based on this!*`;
-      await channel.send(msg);
+      // visitor text must never ping @everyone, roles or users
+      await channel.send({ content: msg, allowedMentions: { parse: [] } });
     }
   } catch (error) {
     console.error('[Discord API] ❌ Failed to send interaction to channel:', error);

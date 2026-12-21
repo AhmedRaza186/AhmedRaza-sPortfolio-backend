@@ -13,6 +13,17 @@ const app: Express = express();
 
 // Behind Vercel/other proxies: use X-Forwarded-For for req.ip
 app.set('trust proxy', 1);
+app.disable('x-powered-by');
+// A JSON API: nothing here should be framed, sniffed or sent with a referrer
+app.use((_req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+  });
+  next();
+});
 
 // FRONTEND_URL may list several origins, comma-separated
 // (e.g. "https://www.devahmedraza.com,https://devahmedraza.com").
